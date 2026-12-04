@@ -462,9 +462,10 @@ export class ClassicalBookshelf {
       const resolvedPaletteKey = explicitPaletteKey || pal.paletteKey;
       const resolvedCoverTint = explicitCoverTint || pal.coverTint;
       const resolvedRibbonColor = explicitRibbonColor || pal.ribbonColor;
-      const resolvedSpreadSeed = Number.isFinite(explicitSpreadSeed)
-        ? explicitSpreadSeed
-        : (tier * 7 + side * 3 + seqInComp) % 6;
+      const rawSpreadSeed = Number.isFinite(explicitSpreadSeed)
+        ? Math.floor(explicitSpreadSeed)
+        : Math.max(0, tier) * 7 + Math.max(0, side) * 3 + Math.max(0, seqInComp);
+      const resolvedSpreadSeed = ((rawSpreadSeed % 6) + 6) % 6;
 
       const entry = {
         id: bookId,
@@ -682,6 +683,7 @@ export class ClassicalBookshelf {
             variantId = 'classic_ribbed',
             coverTint = '#ffffff',
             ribbonColor = '#7d282b',
+            spreadSeed = null,
             width = 0.96,
             height = 1.26,
             thickness = 0.26,
@@ -705,10 +707,22 @@ export class ClassicalBookshelf {
             this.compartment = targetSide;
           }
           this.id = id || this.initialSnapshot?.id || this.id;
-          this.title = title || this.initialSnapshot?.title || this.id;
+          this.title =
+            title ||
+            originShelfSlot?.initialSnapshot?.title ||
+            originShelfSlot?.title ||
+            this.initialSnapshot?.title ||
+            this.id;
           this.paletteKey = paletteKey || 'emerald';
           this.coverTint = coverTint || '#ffffff';
           this.ribbonColor = ribbonColor || '#7d282b';
+          if (spreadSeed !== null && spreadSeed !== undefined && Number.isFinite(Number(spreadSeed))) {
+            this.spreadSeed = ((Math.floor(Number(spreadSeed)) % 6) + 6) % 6;
+          } else if (Number.isFinite(originShelfSlot?.spreadSeed)) {
+            this.spreadSeed = ((Math.floor(originShelfSlot.spreadSeed) % 6) + 6) % 6;
+          } else if (!Number.isFinite(this.spreadSeed) || this.spreadSeed < 0) {
+            this.spreadSeed = 0;
+          }
 
           const nextW = dimW ?? thickness;
           const nextH = dimH ?? height;
@@ -1733,8 +1747,18 @@ export class ClassicalBookshelf {
   /**
    * 获取或动态新建空闲槽位并将书籍按目标姿态正式插入指定书格排序队列
    */
-  _acquireAvailableSlotEntry() {
-    let slot = this.shelfBooks.find((sb) => sb.isDynamicPool && sb.isExtracted && !sb.isDeleted);
+  _acquireAvailableSlotEntry(preferredSlot = null) {
+    if (
+      preferredSlot &&
+      preferredSlot.shelf === this &&
+      preferredSlot.isExtracted &&
+      !preferredSlot.isDeleted &&
+      !preferredSlot.isCommitting &&
+      this.shelfBooks.includes(preferredSlot)
+    ) {
+      return preferredSlot;
+    }
+    let slot = this.shelfBooks.find((sb) => sb.isDynamicPool && sb.isExtracted && !sb.isDeleted && !sb.isCommitting);
     if (!slot) {
       slot = this.shelfBooks.find((sb) => sb.isExtracted && !sb.isDeleted && !sb.isCommitting);
     }
@@ -1780,7 +1804,7 @@ export class ClassicalBookshelf {
     { immediateFlush = true, startCommitting = false } = {},
   ) {
     if (!target || target.shelf !== this) return null;
-    const entry = this._acquireAvailableSlotEntry();
+    const entry = this._acquireAvailableSlotEntry(bookMeta?.originShelfSlot || null);
     if (!entry) return null;
 
     this.previewState = null;

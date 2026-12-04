@@ -969,15 +969,24 @@ export class TableProps {
 
     const paletteKey = cfg.paletteKey || 'emerald';
     const covers = this.textures.timeAssets[timePreset?.id]?.covers || this.textures.timeAssets.afternoon.covers;
-    const seedStart = cfg.spreadSeed ?? 0;
-    const pickSpreads = (start) => [
-      bookSpreads[start % bookSpreads.length],
-      bookSpreads[(start + 2) % bookSpreads.length],
-      bookSpreads[(start + 4) % bookSpreads.length],
-    ];
+    const spreadCount = Math.max(1, bookSpreads.length);
+    const normalizeSeed = (val) => {
+      const n = Number.isFinite(Number(val)) ? Math.floor(Number(val)) : 0;
+      return ((n % spreadCount) + spreadCount) % spreadCount;
+    };
+    const seedStart = normalizeSeed(cfg.spreadSeed ?? 0);
+    const pickSpreads = (start) => {
+      const base = normalizeSeed(start);
+      return [
+        bookSpreads[base],
+        bookSpreads[(base + 2) % spreadCount],
+        bookSpreads[(base + 4) % spreadCount],
+      ];
+    };
 
     const book = new InteractiveBook({
       ...cfg,
+      spreadSeed: seedStart,
       paletteKey,
       variantId: cfg.variantId || 'classic_ribbed',
       coverAsset: covers[paletteKey] || covers.emerald,
@@ -1011,11 +1020,16 @@ export class TableProps {
     } = this.textures;
 
     const deletedSet = new Set(Array.isArray(storeData?.deletedBookIds) ? storeData.deletedBookIds : []);
-    const pickSpreads = (start) => [
-      bookSpreads[start % bookSpreads.length],
-      bookSpreads[(start + 2) % bookSpreads.length],
-      bookSpreads[(start + 4) % bookSpreads.length],
-    ];
+    const pickSpreads = (start) => {
+      const len = Math.max(1, bookSpreads.length);
+      const n = Number.isFinite(Number(start)) ? Math.floor(Number(start)) : 0;
+      const base = ((n % len) + len) % len;
+      return [
+        bookSpreads[base],
+        bookSpreads[(base + 2) % len],
+        bookSpreads[(base + 4) % len],
+      ];
+    };
 
     const builtInBooks = {};
     const addBook = (cfg) => {
@@ -2021,13 +2035,22 @@ export class TableProps {
       : null;
     const originShelfSlot = book.isExtractedFromShelf ? book.sourceShelfBook || null : null;
     const saved = this._storeData?.booksContent?.[book.id];
+    const rawSeed = book.spreadSeed ?? originFloorSpec?.spreadSeed ?? originShelfSlot?.spreadSeed ?? 0;
+    const resolvedSpreadSeed = Number.isFinite(Number(rawSeed)) ? ((Math.floor(Number(rawSeed)) % 6) + 6) % 6 : 0;
+    const resolvedTitle =
+      saved?.title ||
+      book.defaultTitle ||
+      originShelfSlot?.initialSnapshot?.title ||
+      originShelfSlot?.title ||
+      '';
     return {
       id: book.id,
-      title: saved?.title || '',
+      title: resolvedTitle,
       paletteKey: saved?.paletteKey || book.paletteKey || 'emerald',
       variantId: saved?.variantId || book.variantId || 'classic_ribbed',
       coverTint: book.coverTint || '#ffffff',
       ribbonColor: saved?.ribbonColor || book.ribbonColor || '#7d282b',
+      spreadSeed: resolvedSpreadSeed,
       width: book.width,
       height: book.height,
       thickness: book.thickness,
@@ -2105,6 +2128,8 @@ export class TableProps {
     const ribbonColor = savedMeta?.ribbonColor || shelfBook.ribbonColor || '#7d282b';
     const coverTint = shelfBook.coverTint || originSpec?.coverTint || '#ffffff';
 
+    const rawSeed = originSpec?.spreadSeed ?? shelfBook.spreadSeed ?? 0;
+    const safeSpreadSeed = Number.isFinite(Number(rawSeed)) ? ((Math.floor(Number(rawSeed)) % 6) + 6) % 6 : 0;
     const book = this._createBookEntity({
       id: shelfBook.id,
       paletteKey,
@@ -2113,7 +2138,7 @@ export class TableProps {
       width: spec.width,
       height: spec.height,
       thickness: spec.thickness,
-      spreadSeed: originSpec?.spreadSeed ?? shelfBook.spreadSeed ?? 0,
+      spreadSeed: safeSpreadSeed,
       ribbonColor,
       hasContent: Boolean(shelfBook.hasContent),
       initiallyOpen: false,
@@ -2121,6 +2146,7 @@ export class TableProps {
       initialZ: spawnZ,
       initialRotationY: shelfBook.shelf.rotationY + (shelfBook.restRotZ || 0) * 0.35,
     });
+    book.defaultTitle = shelfBook.title || shelfBook.initialSnapshot?.title || '';
     book.lastShelfPosture = extractedPosture;
 
     if (originSpec) {

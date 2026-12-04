@@ -136,6 +136,7 @@ export class InteractiveBook {
     edgeMap,
     roundShadowMap,
     spreads,
+    spreadSeed = 0,
     ribbonColor = '#7d282b',
     coverTint = '#ffffff',
     initiallyOpen = false,
@@ -176,7 +177,10 @@ export class InteractiveBook {
     this.closedPageHeight = Math.max(0.036, thickness - this.boardThick * 2);
     this.pageHalfH = Math.max(0.036, this.closedPageHeight * 0.48);
 
-    this.spreads = spreads;
+    const safeSpreads = Array.isArray(spreads) ? spreads.filter((s) => s && (s.leftPage || s.rightPage)) : [];
+    const fallbackSpread = safeSpreads[0] || { leftPage: null, rightPage: null };
+    this.spreads = safeSpreads.length > 0 ? safeSpreads : [fallbackSpread];
+    this.spreadSeed = Number.isFinite(Number(spreadSeed)) ? Math.max(0, Math.floor(Number(spreadSeed))) : 0;
     this.initiallyOpen = initiallyOpen;
     this.isOpen = initiallyOpen;
     this.openProgress = initiallyOpen ? 1.0 : 0.0;
@@ -296,7 +300,7 @@ export class InteractiveBook {
     const leafW = width * 0.94;
     const leafH = height * 0.92;
     this.rightSpreadMat = new THREE.MeshStandardMaterial({
-      map: spreads[0].rightPage,
+      map: this.spreads[0].rightPage,
       bumpMap: paperBumpMap,
       bumpScale: 0.02,
       roughness: 0.9,
@@ -380,7 +384,7 @@ export class InteractiveBook {
     leftLeafGeo.computeVertexNormals();
 
     this.leftSpreadMat = new THREE.MeshStandardMaterial({
-      map: spreads[0].leftPage,
+      map: this.spreads[0].leftPage,
       bumpMap: paperBumpMap,
       bumpScale: 0.02,
       roughness: 0.9,
@@ -396,8 +400,8 @@ export class InteractiveBook {
 
     // 7. 着色器弧形翻页单页
     const { material: flipMat, uniforms: flipUniforms } = createFlipLeafMaterial(
-      spreads[0].rightPage,
-      spreads[0].leftPage,
+      this.spreads[0].rightPage,
+      this.spreads[0].leftPage,
       paperBumpMap,
     );
     this.flipLeafMat = flipMat;

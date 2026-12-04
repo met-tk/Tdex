@@ -399,6 +399,8 @@ export function buildBookshelfArchitectureMeshes({
     bronze: [],
     accent: [],
     plaque: [],
+    railBrass: [],
+    railBronze: [],
   };
 
   const addBox = (bucket, w, h, d, x, y, z, rx = 0, ry = 0, rz = 0) => {
@@ -624,22 +626,22 @@ export function buildBookshelfArchitectureMeshes({
     }
   }
 
-  // ==================== 6. 第 2 层前缘横贯式黄铜滑梯导轨（≥ 3 层且开启时渲染） ====================
+  // ==================== 6. 第 2 层前缘横贯式黄铜滑梯导轨（≥ 3 层且开启时渲染；单独分桶避免细杆阻挡底层藏书拾取） ====================
   if (hasRail && dims.tiers >= 3 && shelfYs.length > 1) {
     const railY = shelfYs[1] + 0.012;
     const railZ = D * 0.5 + 0.11;
     const railLen = W - 0.18;
-    addCyl('brass', 0.024, 0.024, railLen, 14, 0, railY, railZ, 0, Math.PI * 0.5);
+    addCyl('railBrass', 0.024, 0.024, railLen, 14, 0, railY, railZ, 0, Math.PI * 0.5);
 
     const bracketCount = Math.max(3, dims.bays * 2 + 1);
     for (let k = 0; k < bracketCount; k++) {
       const t = bracketCount === 1 ? 0 : k / (bracketCount - 1) - 0.5;
       const bx = t * (W - 0.36);
-      addBox('bronze', 0.048, 0.056, 0.1, bx, railY, D * 0.5 + 0.062);
-      addCyl('brass', 0.034, 0.034, 0.044, 10, bx, railY, railZ, 0, Math.PI * 0.5);
+      addBox('railBronze', 0.048, 0.056, 0.1, bx, railY, D * 0.5 + 0.062);
+      addCyl('railBrass', 0.034, 0.034, 0.044, 10, bx, railY, railZ, 0, Math.PI * 0.5);
     }
     for (const endSgn of [-1, 1]) {
-      addSphere('brass', 0.038, endSgn * (railLen * 0.5 + 0.02), railY, railZ);
+      addSphere('railBrass', 0.038, endSgn * (railLen * 0.5 + 0.02), railY, railZ);
     }
   }
 
@@ -765,25 +767,31 @@ export function buildBookshelfArchitectureMeshes({
 
   // 将所有非空材质桶合并为独立 Mesh 挂入 targetGroup
   const bucketOrder = [
-    ['wood', mats.wood, true],
-    ['trim', mats.trim, true],
-    ['darkInlay', mats.darkInlay, true],
-    ['backPanel', mats.backPanel, true],
-    ['brass', mats.brass, true],
-    ['bronze', mats.bronze, true],
-    ['accent', mats.accent, true],
-    ['plaque', mats.plaque, false],
+    ['wood', mats.wood, true, true],
+    ['trim', mats.trim, true, true],
+    ['darkInlay', mats.darkInlay, true, true],
+    ['backPanel', mats.backPanel, true, true],
+    ['brass', mats.brass, true, true],
+    ['bronze', mats.bronze, true, true],
+    ['accent', mats.accent, true, true],
+    ['plaque', mats.plaque, false, true],
+    ['railBrass', mats.brass, true, false],
+    ['railBronze', mats.bronze, true, false],
   ];
 
   for (let i = 0; i < bucketOrder.length; i++) {
-    const [key, mat, castShadow] = bucketOrder[i];
+    const [key, mat, castShadow, isSolid] = bucketOrder[i];
     const mergedGeo = mergeBucketGeometries(buckets[key]);
     if (!mergedGeo) continue;
     const mesh = new THREE.Mesh(mergedGeo, mat);
     mesh.name = `bookshelf-arch-${key}`;
     mesh.castShadow = castShadow;
     mesh.receiveShadow = true;
-    mesh.userData.isBookshelfSolid = true;
+    if (isSolid) {
+      mesh.userData.isBookshelfSolid = true;
+    } else {
+      mesh.userData.isBookshelfRail = true;
+    }
     targetGroup.add(mesh);
   }
 
