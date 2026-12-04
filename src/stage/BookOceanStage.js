@@ -17,6 +17,7 @@ import {
   sanitizePostFxTuning,
   sanitizeTyndallLight,
 } from '../config/postFxPrefsContract.js';
+import { DEFAULT_FAUNA_PREFS, sanitizeFaunaPrefs } from '../config/faunaPrefsContract.js';
 import { createUnifiedArtPack } from '../textures/proceduralArt.js';
 import { createMoundField } from '../scene/moundField.js';
 import { PaperSheet } from '../entities/PaperSheet.js';
@@ -26,6 +27,7 @@ import { LibraryLadder } from '../entities/LibraryLadder.js';
 import { LibraryTable } from '../entities/LibraryTable.js';
 import { OriginCharacterCenterpiece } from '../entities/OriginCharacterCenterpiece.js';
 import { FantasyEdgeFlora, FLORA_LAYOUT_MODES } from '../entities/FantasyEdgeFlora.js';
+import { AnimalDecorationLayer, getSceneWaterCausticsMood } from '../entities/fauna/AnimalDecorationLayer.js';
 import {
   BRUSH_STYLES,
   STUDIO_MODES,
@@ -80,7 +82,7 @@ export const CARRIER_TOOL_MODES = {
 
 const DEFAULT_SCENE_PREFS = {
   showFlora: true,
-  showButterflies: true,
+  ...DEFAULT_FAUNA_PREFS,
   showBookshelves: true,
   showLibraryTable: true,
   showCharacter: true,
@@ -166,6 +168,7 @@ function sanitizeScenePrefs(raw) {
     ...sanitizePostFxTuning(src),
     ...sanitizeTyndallLight(src),
     ...sanitizePixelFx(src),
+    ...sanitizeFaunaPrefs(src),
   };
 }
 
@@ -215,6 +218,12 @@ export class BookOceanStage {
     this.tableProps = null;
     this.ocCenterpiece = null;
     this.fantasyFlora = null;
+    this.animalLayer = null;
+    this._disposed = false;
+    this._airflowTrackMap = new WeakMap();
+    this._airflowFrame = 0;
+    this._airflowSources = [];
+    this._airflowSuppressUntil = 0;
     this.dragController = null;
     this.scenePrefs = this._loadScenePrefs();
     this._manualEditMode = false;
@@ -417,6 +426,39 @@ export class BookOceanStage {
     this._reconcileFloraSheets({ immediate: true });
     this.syncContentHighlights();
     this.dragController?.refreshInteractiveTargets();
+
+    if (this._disposed) return;
+    this._syncSceneWaterCaustics(this.scenePrefs, this.currentTime);
+    const animalLayer = new AnimalDecorationLayer(this.sceneManager.scene, {
+      sampleRestY: (x, z) => this._sampleFeatherRestY(x, z),
+      useExternalSceneCaustics: this.sceneManager.supportsOverheadWaterCaustics(),
+    });
+    this.animalLayer = animalLayer;
+    try {
+      const loaded = await animalLayer.load(this.sceneManager.renderer, this.currentTime, this.scenePrefs);
+      if (this._disposed || this.animalLayer !== animalLayer) {
+        animalLayer.dispose();
+        return;
+      }
+      if (loaded) {
+        animalLayer.setUseExternalSceneCaustics(this.sceneManager.supportsOverheadWaterCaustics());
+        animalLayer.setPreferences(this.scenePrefs);
+        animalLayer.setAtmosphereGlow(this.scenePrefs.showAtmosphereVfx !== false);
+        this._syncSceneWaterCaustics(this.scenePrefs, this.currentTime);
+        this._applyFloraPreferences(this.scenePrefs);
+      } else {
+        this.animalLayer = null;
+        this._applyFloraPreferences(this.scenePrefs);
+      }
+    } catch (err) {
+      animalLayer.dispose();
+      if (this.animalLayer === animalLayer) this.animalLayer = null;
+      if (this._disposed) return;
+      console.warn('[BookOceanStage] AnimalDecorationLayer load skipped:', err);
+      this._applyFloraPreferences(this.scenePrefs);
+    }
+
+    if (this._disposed) return;
     reportStageProgress(1);
     if (this.store?.subscribe) {
       this._unsubscribeStore = this.store.subscribe(() => {
@@ -540,8 +582,14 @@ export class BookOceanStage {
 
     if (this.fantasyFlora) {
       this.fantasyFlora.group.visible = next.showFlora !== false;
-      this.fantasyFlora.setPreferences(next);
+      this._applyFloraPreferences(next);
     }
+    if (this.animalLayer) {
+      this.animalLayer.setUseExternalSceneCaustics(Boolean(this.sceneManager?.supportsOverheadWaterCaustics?.()));
+      this.animalLayer.setPreferences(next);
+      this.animalLayer.setAtmosphereGlow(next.showAtmosphereVfx !== false);
+    }
+    this._syncSceneWaterCaustics(next, this.currentTime);
 
     if (typeof document !== 'undefined') {
       const appEl = document.getElementById('app');
@@ -568,7 +616,7 @@ export class BookOceanStage {
           next.libraryLadder = this.libraryLadder.toSpec();
           this.scenePrefs = next;
           if (this.fantasyFlora && !next.floraCustomEnabled) {
-            this.fantasyFlora.setPreferences(next);
+            this._applyFloraPreferences(next);
           }
           this._syncShelfStudioGizmos();
           this._emitShelfStudioState();
@@ -3741,6 +3789,8 @@ export class BookOceanStage {
     this.ocCenterpiece?.setLightingTint(timePreset.ocTint, false);
     this.ocCenterpiece?.updateSunDirection(timePreset.lighting.sunPos, false);
     this.fantasyFlora?.applyTimePreset(timePreset, false);
+    this.animalLayer?.applyTimePreset(timePreset);
+    this._syncSceneWaterCaustics(this.scenePrefs, timePreset);
 
     // 同步刷新全部散页的海拔冷暖色调
     const tint = new THREE.Color();
@@ -3830,6 +3880,25 @@ export class BookOceanStage {
     };
   }
 
+  _syncSceneWaterCaustics(prefs = this.scenePrefs, timePreset = this.currentTime) {
+    if (!this.sceneManager || this._disposed) return;
+    const safeFauna = sanitizeFaunaPrefs(prefs || DEFAULT_FAUNA_PREFS);
+    const mood = getSceneWaterCausticsMood(timePreset);
+    this.sceneManager.setWaterCausticsConfig?.({
+      enabled: safeFauna.showCaustics !== false,
+      intensity: safeFauna.causticsIntensity,
+      colorA: mood.colorA,
+      colorB: mood.colorB,
+      opacity: mood.opacity,
+      sunPos: timePreset?.lighting?.sunPos,
+    });
+  }
+
+  _applyFloraPreferences(prefs) {
+    if (!this.fantasyFlora || this._disposed) return;
+    this.fantasyFlora.setPreferences(this.animalLayer ? { ...prefs, showButterflies: false } : prefs);
+  }
+
   resetSheets() {
     this.dragController?.resetAllSheets();
     this.tableProps?.resetAllProps((id) => Boolean(this.store?.hasBookContent?.(id)));
@@ -3837,9 +3906,151 @@ export class BookOceanStage {
     this.syncContentHighlights();
     this.dragController?.refreshInteractiveTargets();
     computeLocalRestHeights(this.sheets);
+    for (let i = 0; i < this.sheets.length; i++) {
+      this.sheets[i].velocity?.set?.(0, 0);
+    }
+    this._airflowTrackMap = new WeakMap();
+    this._airflowSuppressUntil = (typeof performance !== 'undefined' ? performance.now() : Date.now()) + 960;
+    this.animalLayer?.resetFeathers();
+  }
+
+  _sampleFeatherRestY(x, z) {
+    let surfaceY = (this.moundField?.sampleBaseHeight?.(x, z) || 0) + SCENE_CONFIG.sheets.baseY;
+    for (let i = 0; i < this.sheets.length; i++) {
+      const s = this.sheets[i];
+      if (!s || s.isDragging || s.passLayer === 4 || !s.mesh?.visible) continue;
+      const halfSpan = Math.max(s.width, s.height) * 0.56;
+      if (Math.abs(s.currentPos.x - x) <= halfSpan && Math.abs(s.currentPos.y - z) <= halfSpan) {
+        const sheetY = s.mesh.position.y;
+        if (sheetY > surfaceY && sheetY < 0.42) {
+          surfaceY = sheetY;
+        }
+      }
+    }
+    return surfaceY;
+  }
+
+  _collectFeatherAirflowSources(delta) {
+    this._airflowFrame += 1;
+    const frame = this._airflowFrame;
+    const sources = this._airflowSources;
+    sources.length = 0;
+
+    const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (nowMs < this._airflowSuppressUntil) return sources;
+
+    const dt = Math.min(Math.max(0, Number(delta) || 0), 0.05);
+    if (dt < 0.0005) return sources;
+
+    const invDt = 1 / dt;
+    const maxSpeed = 14.0;
+    const trackMap = this._airflowTrackMap;
+
+    // 1. 采集正在拖拽、抽离、腾空或滑行落地的书页气流源（首帧仅建档不注入速度，杜绝残余/瞬移尖峰）
+    for (let i = 0; i < this.sheets.length; i++) {
+      const s = this.sheets[i];
+      if (!s || !s.mesh?.visible) continue;
+      const active =
+        s.isDragging ||
+        s.isExtracting ||
+        s.passLayer === 4 ||
+        s.liftHeight > 0.015 ||
+        s.velocity.lengthSq() > 0.025;
+      if (!active) continue;
+
+      const x = s.mesh.position.x;
+      const y = s.mesh.position.y;
+      const z = s.mesh.position.z;
+      const prev = trackMap.get(s);
+      let vx = 0;
+      let vy = 0;
+      let vz = 0;
+      if (prev && prev.frame === frame - 1) {
+        vx = THREE.MathUtils.clamp((x - prev.x) * invDt, -maxSpeed, maxSpeed);
+        vy = THREE.MathUtils.clamp((y - prev.y) * invDt, -maxSpeed, maxSpeed);
+        vz = THREE.MathUtils.clamp((z - prev.z) * invDt, -maxSpeed, maxSpeed);
+      }
+      if (prev) {
+        prev.x = x;
+        prev.y = y;
+        prev.z = z;
+        prev.frame = frame;
+      } else {
+        trackMap.set(s, { x, y, z, frame });
+      }
+
+      if (vx * vx + vy * vy + vz * vz > 0.03) {
+        sources.push({
+          kind: 'sheet',
+          x,
+          y,
+          z,
+          vx,
+          vy,
+          vz,
+          radius: Math.hypot(s.width, s.height) * 0.55,
+          strength: 1.0,
+        });
+      }
+    }
+
+    // 2. 采集正在拖拽、堆叠携带或下落归位的 3D 书本气流源（体积更大、激发尾流更强）
+    const books = this.tableProps?.books || [];
+    for (let i = 0; i < books.length; i++) {
+      const b = books[i];
+      if (!b || b.userHidden || !b.group?.visible) continue;
+      const moveDistSq =
+        (b.targetPos.x - b.currentPos.x) ** 2 + (b.targetPos.y - b.currentPos.y) ** 2;
+      const active =
+        b.isDragging ||
+        b.isCarriedInStack ||
+        b.isCommittingToShelf ||
+        b.liftHeight > 0.015 ||
+        moveDistSq > 0.0001;
+      if (!active) continue;
+
+      const x = b.group.position.x;
+      const y = b.group.position.y + (b.thickness || 0.24) * 0.5;
+      const z = b.group.position.z;
+      const prev = trackMap.get(b);
+      let vx = 0;
+      let vy = 0;
+      let vz = 0;
+      if (prev && prev.frame === frame - 1) {
+        vx = THREE.MathUtils.clamp((x - prev.x) * invDt, -maxSpeed, maxSpeed);
+        vy = THREE.MathUtils.clamp((y - prev.y) * invDt, -maxSpeed, maxSpeed);
+        vz = THREE.MathUtils.clamp((z - prev.z) * invDt, -maxSpeed, maxSpeed);
+      }
+      if (prev) {
+        prev.x = x;
+        prev.y = y;
+        prev.z = z;
+        prev.frame = frame;
+      } else {
+        trackMap.set(b, { x, y, z, frame });
+      }
+
+      if (vx * vx + vy * vy + vz * vz > 0.03) {
+        const effW = b.width * (b.isOpen ? 1.55 : 0.92);
+        sources.push({
+          kind: 'book',
+          x,
+          y,
+          z,
+          vx,
+          vy,
+          vz,
+          radius: Math.max(effW, b.height) * 0.68,
+          strength: 1.65,
+        });
+      }
+    }
+
+    return sources;
   }
 
   update(elapsed, delta) {
+    if (this._disposed) return;
     this._syncInfiniteFloorToCamera();
     for (let i = 0; i < this.sheets.length; i++) {
       this.sheets[i].update(elapsed, delta);
@@ -3855,9 +4066,23 @@ export class BookOceanStage {
     this.ocCenterpiece?.update(elapsed);
     this.fantasyFlora?.update(elapsed, delta);
     this._settleFloraEvictedSheets();
+    if (this.animalLayer?.isVisible?.()) {
+      const airflowSources = this.animalLayer.hasVisibleFeathers()
+        ? this._collectFeatherAirflowSources(delta)
+        : ((this._airflowFrame += 1), (this._airflowSources.length = 0), this._airflowSources);
+      this.animalLayer.setPixelRatio(this.sceneManager.renderer?.getPixelRatio?.() || 1);
+      this.animalLayer.update(elapsed, delta, airflowSources);
+    } else {
+      this._airflowFrame += 1;
+      if (this._airflowSources.length > 0) {
+        this._airflowSources.length = 0;
+      }
+    }
   }
 
   dispose() {
+    if (this._disposed) return;
+    this._disposed = true;
     if (this._shelfInvalidTimer) {
       clearTimeout(this._shelfInvalidTimer);
       this._shelfInvalidTimer = null;
@@ -3881,5 +4106,7 @@ export class BookOceanStage {
     this.tableProps?.dispose();
     this.ocCenterpiece?.dispose();
     this.fantasyFlora?.dispose();
+    this.animalLayer?.dispose();
+    this.animalLayer = null;
   }
 }

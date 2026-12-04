@@ -2555,11 +2555,78 @@ body[data-time-id='night'] {
 
 .settings-slider-tabs {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
   padding-bottom: 10px;
   margin-bottom: 4px;
   border-bottom: 1px solid rgba(213, 180, 122, 0.16);
+}
+
+.settings-fauna-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: rgba(24, 17, 13, 0.72);
+  border: 1px solid rgba(213, 180, 122, 0.14);
+}
+
+.settings-fauna-toggle-btn {
+  position: relative;
+  appearance: none;
+  height: 36px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid rgba(213, 180, 122, 0.16);
+  background: rgba(20, 14, 11, 0.72);
+  color: rgba(210, 184, 142, 0.46);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.settings-fauna-toggle-btn svg {
+  width: 24px;
+  height: 24px;
+}
+
+.settings-fauna-toggle-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(213, 180, 122, 0.42);
+  color: #f3e4c7;
+}
+
+.settings-fauna-toggle-btn:focus-visible {
+  outline: 2px solid rgba(242, 212, 152, 0.78);
+  outline-offset: 2px;
+}
+
+.settings-fauna-toggle-btn.is-active {
+  border-color: rgba(213, 180, 122, 0.64);
+  background: rgba(213, 180, 122, 0.18);
+  color: #fff6e4;
+  box-shadow: 0 0 12px rgba(213, 180, 122, 0.22);
+}
+
+.settings-fauna-toggle-btn .settings-tile-pip {
+  top: 5px;
+  right: 5px;
+}
+
+.settings-fauna-toggle-btn.is-active .settings-tile-pip {
+  background: #f5d896;
+  box-shadow: 0 0 8px rgba(245, 216, 150, 0.85);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-fauna-toggle-btn {
+    transition: none;
+  }
+  .settings-fauna-toggle-btn:hover {
+    transform: none;
+  }
 }
 
 .settings-slider-tab {

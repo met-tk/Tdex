@@ -937,6 +937,7 @@ async function bootstrap() {
       activeFloraClusters: stage.fantasyFlora?.getActiveClusterCount?.() || 0,
       maxFloraHeight: stage.fantasyFlora?.getEstimatedMaxHeight?.() || 0,
       butterflyCount: stage.fantasyFlora?.butterflies?.length || 0,
+      fauna: stage.animalLayer?.getDiagnostics?.() || null,
       floraPlanterCount: stage.fantasyFlora?.getCollisionFootprints?.().length || 0,
       floraPlanterMaxOuterWidth: Math.max(0, ...(stage.fantasyFlora?.getCollisionFootprints?.() || []).map(p => p.hx * 2)),
       floraPlanterDiagnostics: stage.fantasyFlora?.getPlanterDiagnostics?.() || null,

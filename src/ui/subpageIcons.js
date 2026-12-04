@@ -2807,6 +2807,279 @@ export function createEmblemSvg(name) {
     return svg;
   }
 
+  if (name === 'faunaFish' || name === 'fxTabFauna') {
+    addSvgEl(svg, 'path', {
+      d: 'M11.6 18.0C14.8 13.8 20.6 13.8 24.4 18.0C20.6 22.2 14.8 22.2 11.6 18.0Z',
+      stroke: 'currentColor',
+      'stroke-width': 1.28,
+      'stroke-linejoin': 'round',
+    });
+    addSvgEl(svg, 'path', {
+      d: 'M11.8 18.0L8.2 14.6C9.2 16.8 9.2 19.2 8.2 21.4L11.8 18.0Z',
+      stroke: 'currentColor',
+      'stroke-width': 1.18,
+      'stroke-linejoin': 'round',
+    });
+    addSvgEl(svg, 'circle', {
+      cx: 21.0,
+      cy: 17.5,
+      r: 0.9,
+      fill: 'currentColor',
+    });
+    addSvgEl(svg, 'path', {
+      d: 'M12.6 24.4C15.0 23.2 17.4 25.4 20.2 24.2C22.2 23.4 23.6 24.0 25.0 24.6',
+      stroke: 'currentColor',
+      'stroke-width': 1.05,
+      'stroke-linecap': 'round',
+      opacity: 0.62,
+    });
+    return svg;
+  }
+
+  if (name === 'faunaFeather') {
+    addSvgEl(svg, 'path', {
+      d: 'M24.8 10.6C20.2 11.2 15.8 14.2 13.6 18.8L11.2 25.2L17.6 22.6C22.2 20.4 25.2 16.0 24.8 10.6Z',
+      stroke: 'currentColor',
+      'stroke-width': 1.22,
+      'stroke-linejoin': 'round',
+    });
+    addSvgEl(svg, 'path', {
+      d: 'M10.4 26.0C13.8 21.8 18.2 17.2 24.0 11.4',
+      stroke: 'currentColor',
+      'stroke-width': 1.12,
+      'stroke-linecap': 'round',
+    });
+    addSvgEl(svg, 'path', {
+      d: 'M16.2 15.6L20.4 14.6M14.8 19.2L19.0 18.6',
+      stroke: 'currentColor',
+      'stroke-width': 1.0,
+      'stroke-linecap': 'round',
+      opacity: 0.72,
+    });
+    return svg;
+  }
+
+  if (name === 'faunaCaustics') {
+    addSvgEl(svg, 'path', {
+      d: 'M9.8 14.4C12.2 12.6 15.0 16.0 18.0 14.2C21.0 12.4 23.6 15.8 26.2 14.0',
+      stroke: 'currentColor',
+      'stroke-width': 1.2,
+      'stroke-linecap': 'round',
+    });
+    addSvgEl(svg, 'path', {
+      d: 'M9.4 19.2C12.4 17.2 15.2 21.0 18.4 19.0C21.6 17.0 24.0 20.6 26.6 18.8',
+      stroke: 'currentColor',
+      'stroke-width': 1.25,
+      'stroke-linecap': 'round',
+    });
+    addSvgEl(svg, 'path', {
+      d: 'M10.8 23.8C13.4 22.2 15.8 25.2 18.6 23.6C21.2 22.2 23.4 24.8 25.4 23.4',
+      stroke: 'currentColor',
+      'stroke-width': 1.1,
+      'stroke-linecap': 'round',
+      opacity: 0.76,
+    });
+    addSvgEl(svg, 'path', {
+      d: 'M14.2 14.6L16.2 18.8M21.8 14.4L19.8 18.8',
+      stroke: 'currentColor',
+      'stroke-width': 0.95,
+      'stroke-linecap': 'round',
+      opacity: 0.56,
+    });
+    return svg;
+  }
+
+  if (name === 'faunaFishCount') {
+    addSvgEl(svg, 'path', {
+      d: 'M14.4 15.4C17.0 12.4 21.6 12.4 24.6 15.4C21.6 18.4 17.0 18.4 14.4 15.4ZM14.4 15.4L11.8 13.0V17.8L14.4 15.4Z',
+      stroke: 'currentColor',
+      'stroke-width': 1.22,
+      'stroke-linejoin': 'round',
+    });
+    addSvgEl(svg, 'path', {
+      d: 'M10.4 21.8C12.0 20.0 14.6 20.0 16.4 21.8C14.6 23.6 12.0 23.6 10.4 21.8ZM19.0 22.6C20.4 21.1 22.6 21.1 24.2 22.6C22.6 24.1 20.4 24.1 19.0 22.6Z',
+      stroke: 'currentColor',
+      'stroke-width': 1.08,
+      'stroke-linejoin': 'round',
+      opacity: 0.85,
+    });
+    return svg;
+  }
+
+  if (name === 'faunaFishSpread') {
+    addSvgEl(svg, 'circle', { cx: 18, cy: 18, r: 2.3, stroke: 'currentColor', 'stroke-width': 1.25 });
+    addSvgEl(svg, 'circle', { cx: 11.4, cy: 14.2, r: 1.4, fill: 'currentColor', opacity: 0.78 });
+    addSvgEl(svg, 'circle', { cx: 24.6, cy: 14.2, r: 1.4, fill: 'currentColor', opacity: 0.78 });
+    addSvgEl(svg, 'circle', { cx: 12.2, cy: 22.4, r: 1.4, fill: 'currentColor', opacity: 0.78 });
+    addSvgEl(svg, 'circle', { cx: 23.8, cy: 22.4, r: 1.4, fill: 'currentColor', opacity: 0.78 });
+    addSvgEl(svg, 'path', {
+      d: 'M13.6 15.4L16.0 16.8M22.4 15.4L20.0 16.8M14.2 21.2L16.2 19.6M21.8 21.2L19.8 19.6',
+      stroke: 'currentColor',
+      'stroke-width': 1.0,
+      'stroke-linecap': 'round',
+      opacity: 0.65,
+    });
+    return svg;
+  }
+
+  if (name === 'faunaFishSpeed') {
+    addSvgEl(svg, 'path', {
+      d: 'M15.6 18.0C18.2 14.8 22.4 14.8 25.4 18.0C22.4 21.2 18.2 21.2 15.6 18.0Z',
+      stroke: 'currentColor',
+      'stroke-width': 1.25,
+      'stroke-linejoin': 'round',
+    });
+    addSvgEl(svg, 'path', {
+      d: 'M9.2 14.8H14.6M8.2 18.0H13.4M10.2 21.2H14.8',
+      stroke: 'currentColor',
+      'stroke-width': 1.18,
+      'stroke-linecap': 'round',
+      opacity: 0.82,
+    });
+    return svg;
+  }
+
+  if (name === 'faunaButterflyCount') {
+    addSvgEl(svg, 'path', {
+      d: 'M14.4 15.8C11.8 13.0 9.6 14.2 10.6 16.8C9.8 18.6 11.8 19.6 14.4 17.6C17.0 19.6 19.0 18.6 18.2 16.8C19.2 14.2 17.0 13.0 14.4 15.8Z',
+      stroke: 'currentColor',
+      'stroke-width': 1.15,
+      'stroke-linejoin': 'round',
+    });
+    addSvgEl(svg, 'path', {
+      d: 'M22.2 20.6C20.2 18.4 18.6 19.4 19.4 21.4C18.8 22.8 20.2 23.6 22.2 22.0C24.2 23.6 25.6 22.8 25.0 21.4C25.8 19.4 24.2 18.4 22.2 20.6Z',
+      stroke: 'currentColor',
+      'stroke-width': 1.12,
+      'stroke-linejoin': 'round',
+      opacity: 0.85,
+    });
+    return svg;
+  }
+
+  if (name === 'faunaButterflyScale') {
+    addSvgEl(svg, 'path', {
+      d: 'M18.0 17.2C15.2 14.0 12.6 15.2 13.8 18.2C13.0 20.2 15.2 21.2 18.0 19.0C20.8 21.2 23.0 20.2 22.2 18.2C23.4 15.2 20.8 14.0 18.0 17.2Z',
+      stroke: 'currentColor',
+      'stroke-width': 1.2,
+      'stroke-linejoin': 'round',
+    });
+    addSvgEl(svg, 'path', {
+      d: 'M10.4 13.6V10.4H13.6M25.6 22.4V25.6H22.4',
+      stroke: 'currentColor',
+      'stroke-width': 1.15,
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
+      opacity: 0.78,
+    });
+    return svg;
+  }
+
+  if (name === 'faunaGlow') {
+    addSvgEl(svg, 'path', {
+      d: 'M18.0 10.6L19.6 16.4L25.4 18.0L19.6 19.6L18.0 25.4L16.4 19.6L10.6 18.0L16.4 16.4Z',
+      stroke: 'currentColor',
+      'stroke-width': 1.22,
+      'stroke-linejoin': 'round',
+    });
+    addSvgEl(svg, 'circle', {
+      cx: 18,
+      cy: 18,
+      r: 8.6,
+      stroke: 'currentColor',
+      'stroke-width': 0.9,
+      'stroke-dasharray': '2.2 2.4',
+      opacity: 0.56,
+    });
+    return svg;
+  }
+
+  if (name === 'faunaFishGlow') {
+    addSvgEl(svg, 'path', {
+      d: 'M12.2 21.0C14.8 17.8 19.4 17.8 22.4 21.0C19.4 24.2 14.8 24.2 12.2 21.0ZM12.2 21.0L9.2 18.4V23.6L12.2 21.0Z',
+      stroke: 'currentColor',
+      'stroke-width': 1.22,
+      'stroke-linejoin': 'round',
+    });
+    addSvgEl(svg, 'circle', { cx: 19.4, cy: 20.6, r: 0.9, fill: 'currentColor' });
+    addSvgEl(svg, 'path', {
+      d: 'M23.2 9.4L24.1 12.3L27.0 13.2L24.1 14.1L23.2 17.0L22.3 14.1L19.4 13.2L22.3 12.3Z',
+      stroke: 'currentColor',
+      'stroke-width': 1.12,
+      'stroke-linejoin': 'round',
+    });
+    addSvgEl(svg, 'circle', { cx: 15.6, cy: 13.0, r: 1.0, fill: 'currentColor', opacity: 0.72 });
+    return svg;
+  }
+
+  if (name === 'faunaButterflyGlow') {
+    addSvgEl(svg, 'path', {
+      d: 'M15.8 19.4C13.0 16.4 10.2 17.4 11.2 20.6C10.4 22.8 12.8 24.0 15.8 21.6C18.8 24.0 21.2 22.8 20.4 20.6C21.4 17.4 18.6 16.4 15.8 19.4Z',
+      stroke: 'currentColor',
+      'stroke-width': 1.18,
+      'stroke-linejoin': 'round',
+    });
+    addSvgEl(svg, 'path', {
+      d: 'M15.8 18.2V23.4',
+      stroke: 'currentColor',
+      'stroke-width': 1.12,
+      'stroke-linecap': 'round',
+    });
+    addSvgEl(svg, 'path', {
+      d: 'M23.6 9.6L24.5 12.4L27.2 13.3L24.5 14.2L23.6 17.0L22.7 14.2L20.0 13.3L22.7 12.4Z',
+      stroke: 'currentColor',
+      'stroke-width': 1.12,
+      'stroke-linejoin': 'round',
+    });
+    addSvgEl(svg, 'circle', { cx: 14.8, cy: 12.8, r: 1.0, fill: 'currentColor', opacity: 0.72 });
+    return svg;
+  }
+
+  if (name === 'faunaFeatherGlow') {
+    addSvgEl(svg, 'path', {
+      d: 'M22.2 13.6C18.0 14.2 14.2 16.8 12.4 20.8L10.4 25.8L15.6 23.6C19.6 21.8 22.4 18.2 22.2 13.6Z',
+      stroke: 'currentColor',
+      'stroke-width': 1.18,
+      'stroke-linejoin': 'round',
+    });
+    addSvgEl(svg, 'path', {
+      d: 'M9.8 26.4C12.8 22.8 16.6 18.8 21.4 14.4',
+      stroke: 'currentColor',
+      'stroke-width': 1.08,
+      'stroke-linecap': 'round',
+    });
+    addSvgEl(svg, 'path', {
+      d: 'M24.0 8.8L24.8 11.4L27.4 12.2L24.8 13.0L24.0 15.6L23.2 13.0L20.6 12.2L23.2 11.4Z',
+      stroke: 'currentColor',
+      'stroke-width': 1.1,
+      'stroke-linejoin': 'round',
+    });
+    addSvgEl(svg, 'circle', { cx: 15.0, cy: 12.4, r: 1.0, fill: 'currentColor', opacity: 0.72 });
+    return svg;
+  }
+
+  if (name === 'faunaAirflow') {
+    addSvgEl(svg, 'path', {
+      d: 'M9.8 15.2H20.8C22.6 15.2 23.8 14.0 23.8 12.6C23.8 11.2 22.5 10.4 21.2 11.0',
+      stroke: 'currentColor',
+      'stroke-width': 1.22,
+      'stroke-linecap': 'round',
+    });
+    addSvgEl(svg, 'path', {
+      d: 'M9.2 19.0H23.6C25.2 19.0 26.2 20.1 26.2 21.4C26.2 22.8 25.0 23.8 23.4 23.2',
+      stroke: 'currentColor',
+      'stroke-width': 1.22,
+      'stroke-linecap': 'round',
+    });
+    addSvgEl(svg, 'path', {
+      d: 'M11.6 22.8H18.4',
+      stroke: 'currentColor',
+      'stroke-width': 1.1,
+      'stroke-linecap': 'round',
+      opacity: 0.74,
+    });
+    return svg;
+  }
+
   // archiveBurn: 古典十字封印摧毁/归档纹章
   addSvgEl(svg, 'path', {
     d: 'M12.5 13.0H23.5M14.2 13.0L14.9 24.4H21.1L21.8 13.0',

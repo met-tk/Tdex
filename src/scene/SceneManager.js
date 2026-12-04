@@ -391,6 +391,14 @@ export class SceneManager {
     return { ...this._pixelConfig };
   }
 
+  setWaterCausticsConfig(cfg = {}) {
+    this.postProcessor?.setWaterCausticsConfig?.(cfg);
+  }
+
+  supportsOverheadWaterCaustics() {
+    return Boolean(this.postProcessor?.supportsOverheadWaterCaustics?.());
+  }
+
   setPostFxTuning(partial = {}) {
     this._postFxTuning = sanitizePostFxTuning({ ...this._postFxTuning, ...(partial || {}) });
     this._postFxIntensity = this._postFxTuning.postFxIntensity;

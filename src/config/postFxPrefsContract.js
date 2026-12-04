@@ -24,7 +24,15 @@ export const POST_FX_TUNING_LIMITS = Object.freeze({
   fxDust: { min: 0.0, max: 2.5, step: 0.05, defaultValue: 1.0 },
 });
 
-export const SETTINGS_SLIDER_TABS = Object.freeze(['color', 'atmosphere', 'tyndall', 'pixel', 'flora', 'camera']);
+export const SETTINGS_SLIDER_TABS = Object.freeze([
+  'color',
+  'atmosphere',
+  'tyndall',
+  'pixel',
+  'flora',
+  'fauna',
+  'camera',
+]);
 
 export const PIXEL_FX_MODES = Object.freeze(['gaussian', 'bayer', 'stipple']);
 

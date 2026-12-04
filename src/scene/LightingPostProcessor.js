@@ -16,6 +16,7 @@ import {
 } from '../config/postFxPrefsContract.js';
 import { TyndallVolumetricPass } from './TyndallVolumetricPass.js';
 import { PixelDitherPass } from './PixelDitherPass.js';
+import { OverheadWaterCausticsProjector } from '../entities/fauna/WaterCausticsOverlay.js';
 
 const DEFAULT_POST_FX = {
   saturation: 1.1,
@@ -75,11 +76,12 @@ function normalizePostFxConfig(scheme) {
  * 写入非 MSAA 的 HalfFloat 线性 HDR 缓冲（readBuffer），确保零穿模、零驱动清屏黑屏风险。
  */
 class LayeredScenePass extends Pass {
-  constructor(scene, camera, bgColor) {
+  constructor(scene, camera, bgColor, waterCaustics = null) {
     super();
     this.scene = scene;
     this.camera = camera;
     this.bgColor = bgColor;
+    this.waterCaustics = waterCaustics;
     this.needsSwap = false;
     this.clear = false;
   }
@@ -87,7 +89,15 @@ class LayeredScenePass extends Pass {
   render(renderer, writeBuffer, readBuffer) {
     const oldAutoClear = renderer.autoClear;
     renderer.autoClear = false;
-    renderer.setRenderTarget(this.renderToScreen ? null : readBuffer);
+    const useOverheadCaustics = Boolean(
+      this.waterCaustics?.isActive?.() &&
+        !this.renderToScreen &&
+        renderer.capabilities?.isWebGL2 &&
+        writeBuffer?.depthTexture &&
+        readBuffer,
+    );
+
+    renderer.setRenderTarget(useOverheadCaustics ? writeBuffer : this.renderToScreen ? null : readBuffer);
 
     try {
       renderer.shadowMap.needsUpdate = true;
@@ -98,7 +108,7 @@ class LayeredScenePass extends Pass {
       renderer.clear(true, true, true);
       renderer.render(this.scene, this.camera);
 
-      // Pass 2: 落定态 3D 古籍、手绘器物与中央 OC（仅清深度，零穿模叠加于纸海之上）
+      // Pass 2: 落定态 3D 古籍、书架、书桌、手绘器物、植物与中央 OC（仅清深度，零穿模叠加于纸海之上）
       this.scene.background = null;
       this.camera.layers.set(2);
       renderer.clearDepth();
@@ -108,7 +118,13 @@ class LayeredScenePass extends Pass {
       this.camera.layers.set(3);
       renderer.render(this.scene, this.camera);
 
-      // Pass 4: 手持悬浮、翻页与斜阳光束/流萤微尘层（不 clearDepth）
+      // Pass 3.5: 自上而下全场景 3D 表面水波投影（覆盖地板、纸海、书架、书桌、物件、书本、人物与植物，
+      //           并通过 gl_FragDepth 原样透传 Layer 2/3 硬件深度给 Pass 4，不重复叠加到 Layer 4 鱼群）
+      if (useOverheadCaustics) {
+        this.waterCaustics.render(renderer, writeBuffer, readBuffer, this.camera);
+      }
+
+      // Pass 4: 手持悬浮、翻页、游鱼/蝴蝶/羽毛与斜阳光束/流萤微尘层（复用 Pass 2/3 深度，不 clearDepth）
       this.camera.layers.set(4);
       renderer.render(this.scene, this.camera);
     } finally {
@@ -345,8 +361,9 @@ export class LightingPostProcessor {
     this.composer.setPixelRatio(pixelRatio);
     this.composer.setSize(safeW, safeH);
 
-    // 1. 四通道零穿模分层场景绘制
-    this.layeredPass = new LayeredScenePass(scene, camera, bgColor);
+    // 1. 四通道零穿模分层场景绘制（内置 Layer 1~3 -> 3D 表面投影水波 -> Layer 4 管线）
+    this.waterCaustics = new OverheadWaterCausticsProjector();
+    this.layeredPass = new LayeredScenePass(scene, camera, bgColor, this.waterCaustics);
     this.composer.addPass(this.layeredPass);
 
     // 1.5. 3D 体积丁达尔斜射光柱通道（线性 HDR 空间，支持 360° 方向/倾角/扩散/散射实时调节）
@@ -503,6 +520,20 @@ export class LightingPostProcessor {
     return { ...this._tyndallConfig };
   }
 
+  setWaterCausticsConfig(cfg = {}) {
+    if (this._disposed || !this.waterCaustics) return;
+    this.waterCaustics.setConfig(cfg);
+  }
+
+  supportsOverheadWaterCaustics() {
+    return Boolean(
+      !this._disposed &&
+        this.waterCaustics &&
+        this.renderer?.capabilities?.isWebGL2 &&
+        this.composer?.renderTarget2?.depthTexture,
+    );
+  }
+
   setPixelConfig(partial = {}) {
     if (this._disposed) return this.getPixelConfig();
     this._pixelConfig = sanitizePixelFx({
@@ -612,6 +643,7 @@ export class LightingPostProcessor {
   update(dt, elapsed = 0, camera = this.camera, sunLight = null) {
     if (this._disposed) return;
 
+    this.waterCaustics?.setTime?.(elapsed);
     this.tyndallPass?.update?.(elapsed, camera || this.camera);
     if (!this.gradingPass) return;
 
@@ -719,6 +751,7 @@ export class LightingPostProcessor {
     ]);
 
     this.layeredPass?.dispose?.();
+    this.waterCaustics?.dispose?.();
     this.tyndallPass?.dispose?.();
     // UnrealBloomPass.dispose() 在 three@0.183 中未释放 materialHighPassFilter，在此显式补全清理
     this.bloomPass?.materialHighPassFilter?.dispose?.();
@@ -732,6 +765,7 @@ export class LightingPostProcessor {
     this.composer?.dispose?.();
 
     this.layeredPass = null;
+    this.waterCaustics = null;
     this.tyndallPass = null;
     this.bloomPass = null;
     this.gradingPass = null;

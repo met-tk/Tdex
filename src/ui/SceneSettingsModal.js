@@ -10,12 +10,16 @@ import {
   TYNDALL_DIRECTION_PRESETS,
   TYNDALL_LIGHT_LIMITS,
 } from '../config/postFxPrefsContract.js';
+import { DEFAULT_FAUNA_PREFS, FAUNA_PREF_LIMITS } from '../config/faunaPrefsContract.js';
 import { STUDIO_MODES } from '../entities/floraCustomContract.js';
 import { createEmblemSvg } from './subpageIcons.js';
 
 const TOGGLE_TILES = [
   { key: 'showFlora', icon: 'flora', title: '边缘植物' },
+  { key: 'showFish', icon: 'faunaFish', title: '游鱼' },
   { key: 'showButterflies', icon: 'butterfly', title: '蝴蝶' },
+  { key: 'showFeathers', icon: 'faunaFeather', title: '羽毛' },
+  { key: 'showCaustics', icon: 'faunaCaustics', title: '深海水波' },
   { key: 'showBookshelves', icon: 'bookshelf', title: '书架' },
   { key: 'showLibraryTable', icon: 'libraryTable', title: '阅览书桌' },
   { key: 'showCharacter', icon: 'character', title: '中心角色' },
@@ -63,7 +67,102 @@ const SLIDER_TAB_SPECS = [
   { id: 'tyndall', icon: 'fxTabTyndall', title: '丁达尔光', hasPip: true },
   { id: 'pixel', icon: 'fxTabPixel', title: '像素颗粒', hasPip: true },
   { id: 'flora', icon: 'fxTabFlora', title: '植物' },
+  { id: 'fauna', icon: 'fxTabFauna', title: '生灵与水波', hasPip: true },
   { id: 'camera', icon: 'fxTabCamera', title: '镜头' },
+];
+
+const FAUNA_QUICK_TOGGLES = [
+  { key: 'showFish', icon: 'faunaFish', title: '开关游鱼' },
+  { key: 'showButterflies', icon: 'butterfly', title: '开关蝴蝶' },
+  { key: 'showFeathers', icon: 'faunaFeather', title: '开关羽毛' },
+  { key: 'showCaustics', icon: 'faunaCaustics', title: '开关深海水波' },
+];
+
+const FAUNA_SLIDERS = [
+  {
+    key: 'fishCount',
+    field: '_fishCountSlider',
+    icon: 'faunaFishCount',
+    title: '鱼群数量',
+    resetTitle: '重置鱼群数量 (4)',
+    autoEnableKey: 'showFish',
+  },
+  {
+    key: 'fishSpread',
+    field: '_fishSpreadSlider',
+    icon: 'faunaFishSpread',
+    title: '鱼群紧凑度',
+    resetTitle: '重置鱼群紧凑度 (1.5)',
+    autoEnableKey: 'showFish',
+  },
+  {
+    key: 'fishSpeed',
+    field: '_fishSpeedSlider',
+    icon: 'faunaFishSpeed',
+    title: '鱼群游速',
+    resetTitle: '重置鱼群游速 (1.0)',
+    autoEnableKey: 'showFish',
+  },
+  {
+    key: 'fishGlow',
+    field: '_fishGlowSlider',
+    icon: 'faunaFishGlow',
+    title: '鱼群泛光强度',
+    resetTitle: '重置鱼群泛光 (1.15)',
+    autoEnableKey: 'showFish',
+    requirePositiveAutoEnable: true,
+  },
+  {
+    key: 'butterflyCount',
+    field: '_butterflyCountSlider',
+    icon: 'faunaButterflyCount',
+    title: '蝴蝶数量',
+    resetTitle: '重置蝴蝶数量 (7)',
+    autoEnableKey: 'showButterflies',
+  },
+  {
+    key: 'butterflyScale',
+    field: '_butterflyScaleSlider',
+    icon: 'faunaButterflyScale',
+    title: '蝴蝶大小',
+    resetTitle: '重置蝴蝶大小 (0.72)',
+    autoEnableKey: 'showButterflies',
+  },
+  {
+    key: 'butterflyGlow',
+    field: '_butterflyGlowSlider',
+    icon: 'faunaButterflyGlow',
+    title: '蝴蝶泛光强度',
+    resetTitle: '重置蝴蝶泛光 (1.15)',
+    autoEnableKey: 'showButterflies',
+    requirePositiveAutoEnable: true,
+  },
+  {
+    key: 'featherGlow',
+    field: '_featherGlowSlider',
+    icon: 'faunaFeatherGlow',
+    title: '羽毛泛光强度',
+    resetTitle: '重置羽毛泛光 (1.15)',
+    autoEnableKey: 'showFeathers',
+    requirePositiveAutoEnable: true,
+  },
+  {
+    key: 'featherAirflow',
+    field: '_featherAirflowSlider',
+    icon: 'faunaAirflow',
+    title: '羽毛气流灵敏度',
+    resetTitle: '重置气流灵敏度 (1.0)',
+    autoEnableKey: 'showFeathers',
+  },
+  {
+    key: 'causticsIntensity',
+    field: '_causticsIntensitySlider',
+    icon: 'faunaCaustics',
+    title: '水面波纹焦散',
+    resetTitle: '重置水波焦散 (0.55)',
+    autoEnableKey: 'showCaustics',
+    requirePositiveAutoEnable: true,
+  },
 ];
 
 const COLOR_TUNING_SLIDERS = [
@@ -292,6 +391,8 @@ export class SceneSettingsModal {
     this._pixelModeBtns = new Map();
     this._pixelToggleBtn = null;
     this._pixelTabBtn = null;
+    this._faunaToggleBtns = new Map();
+    this._faunaTabBtn = null;
     this._shelfStudioBtn = null;
     this._tableStudioBtn = null;
     this._densitySlider = null;
@@ -321,6 +422,16 @@ export class SceneSettingsModal {
     this._pixelGrainSlider = null;
     this._pixelColorDepthSlider = null;
     this._pixelGridSlider = null;
+    this._fishCountSlider = null;
+    this._fishSpreadSlider = null;
+    this._fishSpeedSlider = null;
+    this._fishGlowSlider = null;
+    this._butterflyCountSlider = null;
+    this._butterflyScaleSlider = null;
+    this._butterflyGlowSlider = null;
+    this._featherGlowSlider = null;
+    this._causticsIntensitySlider = null;
+    this._featherAirflowSlider = null;
     this._variationRafId = null;
     this._pendingFloraVariation = null;
     this._camResetDefaultBtn = null;
@@ -359,6 +470,8 @@ export class SceneSettingsModal {
     this._pixelModeBtns.clear();
     this._pixelToggleBtn = null;
     this._pixelTabBtn = null;
+    this._faunaToggleBtns.clear();
+    this._faunaTabBtn = null;
     this._shelfStudioBtn = null;
     this._densitySlider = null;
     this._spreadSlider = null;
@@ -387,6 +500,16 @@ export class SceneSettingsModal {
     this._pixelGrainSlider = null;
     this._pixelColorDepthSlider = null;
     this._pixelGridSlider = null;
+    this._fishCountSlider = null;
+    this._fishSpreadSlider = null;
+    this._fishSpeedSlider = null;
+    this._fishGlowSlider = null;
+    this._butterflyCountSlider = null;
+    this._butterflyScaleSlider = null;
+    this._butterflyGlowSlider = null;
+    this._featherGlowSlider = null;
+    this._causticsIntensitySlider = null;
+    this._featherAirflowSlider = null;
     this._backdropEl = null;
     this._panelEl = null;
     this._headerEl = null;
@@ -686,6 +809,25 @@ export class SceneSettingsModal {
       slider.value = String(prefs[key] ?? DEFAULT_PIXEL_FX[key]);
     }
 
+    const faunaAnyOn =
+      prefs.showFish !== false ||
+      prefs.showButterflies !== false ||
+      prefs.showFeathers !== false ||
+      prefs.showCaustics !== false;
+    if (this._faunaTabBtn) {
+      this._faunaTabBtn.classList.toggle('is-lit', faunaAnyOn);
+    }
+    for (const [key, btn] of this._faunaToggleBtns.entries()) {
+      const act = prefs[key] !== false;
+      btn.classList.toggle('is-active', act);
+      btn.setAttribute('aria-pressed', act ? 'true' : 'false');
+    }
+    for (const { field, key } of FAUNA_SLIDERS) {
+      const slider = this[field];
+      if (!slider) continue;
+      slider.value = String(prefs[key] ?? DEFAULT_FAUNA_PREFS[key]);
+    }
+
     const hasCustomView = Boolean(this.sceneManager?.hasCustomDefaultView?.());
     if (this._camSaveDefaultBtn) {
       this._camSaveDefaultBtn.classList.toggle('is-active', hasCustomView);
@@ -929,7 +1071,7 @@ export class SceneSettingsModal {
     rail.append(charGroup, divider, timeGroup);
     body.appendChild(rail);
 
-    // Section 2: 8 宫格纯图标场景元素显隐开关
+    // Section 2: 12 宫格纯图标场景元素显隐开关
     const grid = document.createElement('div');
     grid.className = 'settings-toggle-grid';
     TOGGLE_TILES.forEach(({ key, icon, title }) => {
@@ -1025,7 +1167,7 @@ export class SceneSettingsModal {
       body.appendChild(studioLaunch);
     }
 
-    // Section 4: 四分组纯图标滑块调节区（色彩 / 氛围特效 / 奇幻植物 / 镜头光学）
+    // Section 4: 七分组纯图标滑块调节区（色彩 / 氛围 / 丁达尔 / 像素 / 植物 / 生灵与水波 / 镜头）
     const sliders = document.createElement('div');
     sliders.className = 'settings-sliders';
     const curPrefs = this.stage?.getScenePrefs?.() || {};
@@ -1050,6 +1192,8 @@ export class SceneSettingsModal {
           this._tyndallTabBtn = btn;
         } else if (id === 'pixel') {
           this._pixelTabBtn = btn;
+        } else if (id === 'fauna') {
+          this._faunaTabBtn = btn;
         }
       }
       btn.dataset.sliderTab = id;
@@ -1072,6 +1216,7 @@ export class SceneSettingsModal {
     const tyndallGroup = createSliderGroup('tyndall');
     const pixelGroup = createSliderGroup('pixel');
     const floraGroup = createSliderGroup('flora');
+    const faunaGroup = createSliderGroup('fauna');
     const cameraGroup = createSliderGroup('camera');
 
     this._mountPostFxSliderGroup(colorGroup, COLOR_TUNING_SLIDERS, curPrefs);
@@ -1365,6 +1510,61 @@ export class SceneSettingsModal {
         this._cancelPendingFloraVariation();
         this.stage?.applyScenePrefs?.({ floraScaleVariance: 0.46 });
       },
+    });
+
+    // 生灵与深海水波：4 个独立纯图标开关 + 10 项精细调节滑块（严格无文字节点）
+    const faunaBar = document.createElement('div');
+    faunaBar.className = 'settings-fauna-bar';
+    FAUNA_QUICK_TOGGLES.forEach(({ key, icon, title }) => {
+      const toggleBtn = makeIconBtn({
+        icon,
+        className: 'settings-fauna-toggle-btn',
+        title,
+        active: curPrefs[key] !== false,
+        onClick: () => {
+          const cur = this.stage?.getScenePrefs?.() || {};
+          this.stage?.applyScenePrefs?.(
+            { [key]: cur[key] === false },
+            { persist: true, reconcile: false },
+          );
+          this.syncLiveStates();
+        },
+      });
+      const pip = document.createElement('span');
+      pip.className = 'settings-tile-pip';
+      toggleBtn.appendChild(pip);
+      this._faunaToggleBtns.set(key, toggleBtn);
+      faunaBar.appendChild(toggleBtn);
+    });
+    faunaGroup.appendChild(faunaBar);
+
+    FAUNA_SLIDERS.forEach(({ key, field, icon, title, resetTitle, autoEnableKey, requirePositiveAutoEnable }) => {
+      const limits = FAUNA_PREF_LIMITS[key];
+      this[field] = this._appendSliderRow({
+        container: faunaGroup,
+        icon,
+        title,
+        min: limits.min,
+        max: limits.max,
+        step: limits.step,
+        value: curPrefs[key] ?? limits.defaultValue,
+        resetIcon: 'resetRing',
+        resetTitle,
+        prefKey: key,
+        onInput: (val) => {
+          const patch =
+            autoEnableKey && (!requirePositiveAutoEnable || val > 0.001)
+              ? { [autoEnableKey]: true, [key]: val }
+              : { [key]: val };
+          this.stage?.applyScenePrefs?.(patch, { persist: true, reconcile: false });
+          this.syncLiveStates();
+        },
+        onReset: () =>
+          this.stage?.applyScenePrefs?.(
+            { [key]: limits.defaultValue },
+            { persist: true, reconcile: false },
+          ),
+      });
     });
 
     const cameraBar = document.createElement('div');
