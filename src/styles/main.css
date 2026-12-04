@@ -1,0 +1,412 @@
+:root {
+  --bg-obsidian: #120e10;
+  --emblem-gold: #d5b47a;
+  --emblem-gold-bright: #f3dbb0;
+  --vignette-center-glow: rgba(255, 228, 174, 0.06);
+  --vignette-outer-mid: rgba(14, 10, 12, 0.38);
+  --vignette-outer-edge: rgba(8, 6, 8, 0.68);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-obsidian);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#canvas-container {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+#canvas-container.is-hovering-sheet,
+#canvas-container.is-hovering-prop {
+  cursor: grab;
+}
+
+#canvas-container.is-dragging-sheet,
+#canvas-container.is-dragging-prop,
+#canvas-container.is-orbiting-camera,
+#canvas-container.is-orbiting-camera canvas,
+#canvas-container.is-panning-camera,
+#canvas-container.is-panning-camera canvas {
+  cursor: grabbing;
+}
+
+#canvas-container.is-hovering-special,
+#canvas-container.is-hovering-book,
+#canvas-container.is-hovering-oc {
+  cursor: pointer;
+}
+
+#canvas-container.is-studio-brush,
+#canvas-container.is-studio-brush canvas {
+  cursor: crosshair;
+}
+
+#canvas-container.is-studio-shelf,
+#canvas-container.is-studio-shelf canvas {
+  cursor: default;
+}
+
+#canvas-container.is-studio-shelf-hover,
+#canvas-container.is-studio-shelf-hover canvas {
+  cursor: grab;
+}
+
+#canvas-container.is-studio-shelf-rotate,
+#canvas-container.is-studio-shelf-rotate canvas {
+  cursor: grab;
+}
+
+#canvas-container.is-studio-shelf-dragging,
+#canvas-container.is-studio-shelf-dragging canvas {
+  cursor: grabbing;
+}
+
+#canvas-container.is-carrier-add,
+#canvas-container.is-carrier-add canvas,
+#canvas-container.is-carrier-clear,
+#canvas-container.is-carrier-clear canvas {
+  cursor: crosshair;
+}
+
+#canvas-container.is-carrier-clear-hit,
+#canvas-container.is-carrier-clear-hit canvas {
+  cursor: pointer;
+}
+
+#canvas-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+/* 随昼夜时间光照动态过渡的暗角氛围光晕 */
+#app::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background:
+    radial-gradient(
+      ellipse 46% 46% at 50% 48%,
+      var(--vignette-center-glow) 0%,
+      rgba(255, 228, 180, 0) 68%
+    ),
+    radial-gradient(
+      ellipse 84% 84% at 50% 50%,
+      rgba(16, 12, 12, 0) 44%,
+      var(--vignette-outer-mid) 78%,
+      var(--vignette-outer-edge) 100%
+    );
+  transition: background 0.55s ease, opacity 0.45s ease;
+}
+
+#app.hide-vignette::after {
+  opacity: 0;
+}
+
+#hud-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hud-actions {
+  position: absolute;
+  top: 22px;
+  right: 26px;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.hud-carrier-dock {
+  position: absolute;
+  right: 26px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+}
+
+.hud-carrier-divider {
+  width: 22px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(213, 180, 122, 0.36), transparent);
+  pointer-events: none;
+}
+
+.carrier-tool-btn {
+  position: relative;
+}
+
+.carrier-tool-pip {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(213, 180, 122, 0.24);
+  pointer-events: none;
+  transition: transform 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.carrier-tool-btn[data-carrier-kind='add'].is-active,
+.carrier-tool-btn[data-carrier-kind='add'][aria-pressed='true'] {
+  color: #fff5de;
+  border-color: #f6dca2;
+  background: radial-gradient(circle at 32% 28%, rgba(128, 92, 46, 0.92), rgba(38, 26, 18, 0.94) 76%);
+  box-shadow:
+    inset 0 0 0 1px rgba(246, 220, 162, 0.34),
+    0 0 16px rgba(226, 184, 108, 0.38),
+    0 6px 18px rgba(6, 4, 3, 0.62);
+}
+
+.carrier-tool-btn[data-carrier-kind='add'].is-active .carrier-tool-pip,
+.carrier-tool-btn[data-carrier-kind='add'][aria-pressed='true'] .carrier-tool-pip {
+  background: #fae4ad;
+  box-shadow: 0 0 8px rgba(250, 228, 173, 0.9);
+  transform: scale(1.18);
+}
+
+.carrier-tool-btn[data-carrier-kind='clear'].is-active,
+.carrier-tool-btn[data-carrier-kind='clear'][aria-pressed='true'] {
+  color: #ffece3;
+  border-color: #f0b89e;
+  background: radial-gradient(circle at 32% 28%, rgba(118, 56, 44, 0.92), rgba(34, 18, 15, 0.94) 76%);
+  box-shadow:
+    inset 0 0 0 1px rgba(240, 184, 158, 0.34),
+    0 0 16px rgba(218, 128, 98, 0.36),
+    0 6px 18px rgba(6, 4, 3, 0.62);
+}
+
+.carrier-tool-btn[data-carrier-kind='clear'].is-active .carrier-tool-pip,
+.carrier-tool-btn[data-carrier-kind='clear'][aria-pressed='true'] .carrier-tool-pip {
+  background: #f5c3aa;
+  box-shadow: 0 0 8px rgba(245, 195, 170, 0.9);
+  transform: scale(1.18);
+}
+
+.carrier-tool-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.pixel-toggle-btn {
+  position: relative;
+}
+
+.pixel-toggle-pip {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(213, 180, 122, 0.24);
+  pointer-events: none;
+  transition: transform 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+#toggle-pixel-btn.is-active,
+#toggle-pixel-btn[aria-pressed='true'] {
+  color: #fff5de;
+  border-color: #f6dca2;
+  background: radial-gradient(circle at 32% 28%, rgba(128, 92, 46, 0.92), rgba(38, 26, 18, 0.94) 76%);
+  box-shadow:
+    inset 0 0 0 1px rgba(246, 220, 162, 0.34),
+    0 0 16px rgba(226, 184, 108, 0.38),
+    0 6px 18px rgba(6, 4, 3, 0.62);
+}
+
+#toggle-pixel-btn.is-active .pixel-toggle-pip,
+#toggle-pixel-btn[aria-pressed='true'] .pixel-toggle-pip {
+  background: #fae4ad;
+  box-shadow: 0 0 8px rgba(250, 228, 173, 0.9);
+  transform: scale(1.18);
+}
+
+.ornate-emblem-btn {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(213, 180, 122, 0.44);
+  background: radial-gradient(circle at 32% 28%, rgba(48, 35, 27, 0.88), rgba(18, 13, 11, 0.92) 72%);
+  color: rgba(235, 206, 156, 0.88);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow:
+    inset 0 0 0 1px rgba(213, 180, 122, 0.16),
+    inset 0 1px 0 rgba(255, 238, 204, 0.14),
+    0 6px 18px rgba(6, 4, 3, 0.55);
+  backdrop-filter: blur(8px);
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s ease,
+    color 0.24s ease,
+    box-shadow 0.24s ease;
+}
+
+.ornate-emblem-btn:hover {
+  transform: translateY(-1px) scale(1.06);
+  border-color: rgba(243, 219, 176, 0.78);
+  color: var(--emblem-gold-bright);
+  box-shadow:
+    inset 0 0 0 1px rgba(243, 219, 176, 0.28),
+    inset 0 1px 0 rgba(255, 244, 218, 0.22),
+    0 8px 22px rgba(6, 4, 3, 0.68);
+}
+
+.ornate-emblem-btn:active {
+  transform: scale(0.96);
+}
+
+.ornate-emblem-btn:focus-visible {
+  outline: 1.5px solid rgba(243, 219, 176, 0.85);
+  outline-offset: 3px;
+}
+
+.emblem-svg {
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+
+/* 角色切换按钮下方 4 枚微圆点状态 */
+.char-dot {
+  fill: rgba(213, 180, 122, 0.24);
+  stroke: none;
+  transition: fill 0.25s ease, transform 0.25s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+#switch-char-btn[data-character-id='char-1'] .char-dot-0,
+#switch-char-btn[data-character-id='char-2'] .char-dot-1,
+#switch-char-btn[data-character-id='char-3'] .char-dot-2,
+#switch-char-btn[data-character-id='char-4'] .char-dot-3 {
+  fill: var(--emblem-gold-bright);
+  transform: scale(1.24);
+}
+
+/* 昼夜时间光影按钮的 4 种星象图腾显隐 */
+.time-glyph {
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+#switch-time-btn[data-time-id='afternoon'] .time-glyph-afternoon,
+#switch-time-btn[data-time-id='dusk'] .time-glyph-dusk,
+#switch-time-btn[data-time-id='night'] .time-glyph-night,
+#switch-time-btn[data-time-id='morning'] .time-glyph-morning {
+  opacity: 1;
+}
+
+.ornate-emblem-btn.is-pulsing .emblem-spin-target {
+  animation: spinOnce 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#open-settings-btn .gear-rotor {
+  transform-origin: 22px 22px;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#open-settings-btn:hover .gear-rotor,
+#open-settings-btn[aria-expanded='true'] .gear-rotor {
+  transform: rotate(45deg);
+}
+
+#open-settings-btn[aria-expanded='true'],
+#save-camera-btn.is-active,
+#reset-camera-btn[data-view-mode='edit'] {
+  color: var(--emblem-gold-bright);
+  border-color: rgba(243, 219, 176, 0.78);
+  background: radial-gradient(circle at 32% 28%, rgba(62, 46, 32, 0.92), rgba(22, 16, 14, 0.92));
+}
+
+.mode-glyph {
+  transition: opacity 0.24s ease;
+}
+
+#reset-camera-btn[data-view-mode='focus'] .mode-glyph-focus,
+#reset-camera-btn:not([data-view-mode]) .mode-glyph-focus {
+  opacity: 1;
+}
+
+#reset-camera-btn[data-view-mode='focus'] .mode-glyph-edit,
+#reset-camera-btn:not([data-view-mode]) .mode-glyph-edit {
+  opacity: 0;
+}
+
+#reset-camera-btn[data-view-mode='edit'] .mode-glyph-focus {
+  opacity: 0;
+}
+
+#reset-camera-btn[data-view-mode='edit'] .mode-glyph-edit {
+  opacity: 1;
+}
+
+@keyframes spinOnce {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  .hud-actions {
+    top: 14px;
+    right: 14px;
+    gap: 8px;
+  }
+
+  .hud-carrier-dock {
+    right: 14px;
+    gap: 8px;
+  }
+
+  .ornate-emblem-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .emblem-svg {
+    width: 30px;
+    height: 30px;
+  }
+}
