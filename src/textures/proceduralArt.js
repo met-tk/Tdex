@@ -1322,10 +1322,49 @@ function buildSunbeamWashTexture(maxAniso) {
 /**
  * 加载公共基础美术资源包并预生成角色预设、固定石纹棋盘格及昼夜古籍封面资产
  */
-export async function createUnifiedArtPack(renderer, portalEntries) {
+export async function createUnifiedArtPack(renderer, portalEntries, onProgress = null) {
   const maxAniso = renderer.capabilities?.getMaxAnisotropy?.() ?? 8;
+  const reportProgress = (ratio) => {
+    if (typeof onProgress === 'function') {
+      onProgress(Math.max(0, Math.min(1, ratio)));
+    }
+  };
+  const yieldFrame = () =>
+    new Promise((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        resolve();
+      };
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(finish);
+      }
+      setTimeout(finish, 32);
+    });
 
-  // 1. 并行加载公共图片资产
+  const propUrlEntries = Object.entries(STAGE_ASSET_URLS.props);
+  const charImageTasks = CHARACTER_PRESETS.map((charCfg) => ({
+    id: charCfg.id,
+    primaryUrl: charCfg.primaryUrl,
+    cushionUrl: charCfg.cushionEnabled && charCfg.cushionUrl ? charCfg.cushionUrl : null,
+  }));
+  const totalImages =
+    2 +
+    STAGE_ASSET_URLS.plainPages.length +
+    portalEntries.length +
+    propUrlEntries.length +
+    2 +
+    charImageTasks.reduce((acc, item) => acc + 1 + (item.cushionUrl ? 1 : 0), 0);
+  let loadedImages = 0;
+  const loadTrackedImage = async (url) => {
+    const img = await loadImageSafe(url);
+    loadedImages++;
+    reportProgress((loadedImages / Math.max(1, totalImages)) * 0.72);
+    return img;
+  };
+
+  // 1. 全量并行加载公共图片与全部角色方案贴图（实时推进进度）
   const [
     ocOrigImg,
     cushionOrigImg,
@@ -1334,17 +1373,27 @@ export async function createUnifiedArtPack(renderer, portalEntries) {
     propEntries,
     vfxRippleImg,
     vfxStarlightImg,
+    characterRawImgs,
   ] = await Promise.all([
-    loadImageSafe(STAGE_ASSET_URLS.ocOriginal),
-    loadImageSafe(STAGE_ASSET_URLS.cushionOriginal),
-    Promise.all(STAGE_ASSET_URLS.plainPages.map((u) => loadImageSafe(u))),
-    Promise.all(portalEntries.map(async (e) => ({ id: e.id, img: await loadImageSafe(e.textureUrl) }))),
+    loadTrackedImage(STAGE_ASSET_URLS.ocOriginal),
+    loadTrackedImage(STAGE_ASSET_URLS.cushionOriginal),
+    Promise.all(STAGE_ASSET_URLS.plainPages.map((u) => loadTrackedImage(u))),
+    Promise.all(portalEntries.map(async (e) => ({ id: e.id, img: await loadTrackedImage(e.textureUrl) }))),
+    Promise.all(propUrlEntries.map(async ([k, u]) => [k, await loadTrackedImage(u)])),
+    loadTrackedImage(STAGE_ASSET_URLS.vfx.rippleGlow),
+    loadTrackedImage(STAGE_ASSET_URLS.vfx.starlightMotes),
     Promise.all(
-      Object.entries(STAGE_ASSET_URLS.props).map(async ([k, u]) => [k, await loadImageSafe(u)]),
+      charImageTasks.map(async (item) => {
+        const [primaryImg, customCushionImg] = await Promise.all([
+          loadTrackedImage(item.primaryUrl),
+          item.cushionUrl ? loadTrackedImage(item.cushionUrl) : Promise.resolve(null),
+        ]);
+        return [item.id, { primaryImg, customCushionImg }];
+      }),
     ),
-    loadImageSafe(STAGE_ASSET_URLS.vfx.rippleGlow),
-    loadImageSafe(STAGE_ASSET_URLS.vfx.starlightMotes),
   ]);
+  const characterImgMap = Object.fromEntries(characterRawImgs);
+  await yieldFrame();
 
   // 2. 裁切《个人网站》10 张毛边散页并与 8 款同笔触程序化手稿散页混合（同步保留视觉皮肤元数据）
   const stage1SkinLabels = [
@@ -1411,6 +1460,8 @@ export async function createUnifiedArtPack(renderer, portalEntries) {
     texture: item.texture,
   }));
   const skinMap = Object.fromEntries(skinCatalog.map((s) => [s.skinId, s]));
+  reportProgress(0.78);
+  await yieldFrame();
 
   // 4. 加工 8 件《个人网站》手绘水彩器物（自动裁剪 + 64x64 穿透栅格 + SDF 法线/高度场 + 双层阴影）
   const propsAssets = {};
@@ -1433,6 +1484,9 @@ export async function createUnifiedArtPack(renderer, portalEntries) {
     };
   }
 
+  reportProgress(0.85);
+  await yieldFrame();
+
   // 5. 构建四套独立角色资产（含 4 号厚涂软枕拼接、SDF 浮雕法线与双层阴影）
   const characterAssets = {};
   const ocOriginalTrimmed = ocOrigImg ? trimAlphaSourceToAsset(ocOrigImg, maxAniso, 0.03) : null;
@@ -1441,13 +1495,14 @@ export async function createUnifiedArtPack(renderer, portalEntries) {
     : null;
 
   for (const charCfg of CHARACTER_PRESETS) {
-    const primaryImg = await loadImageSafe(charCfg.primaryUrl);
+    const preloadedChar = characterImgMap[charCfg.id] || {};
+    const primaryImg = preloadedChar.primaryImg || null;
     const ocFinalAsset = primaryImg ? trimAlphaSourceToAsset(primaryImg, maxAniso, 0.03) : ocOriginalTrimmed;
     let isStandaloneCushion = false;
     let cushionAsset = null;
 
     if (charCfg.cushionEnabled) {
-      const customCushionImg = charCfg.cushionUrl ? await loadImageSafe(charCfg.cushionUrl) : null;
+      const customCushionImg = preloadedChar.customCushionImg || null;
       const chosenCushion = customCushionImg
         ? trimAlphaSourceToAsset(customCushionImg, maxAniso, 0.03)
         : cushionOriginalTrimmed;
@@ -1488,6 +1543,9 @@ export async function createUnifiedArtPack(renderer, portalEntries) {
     }
   }
 
+  reportProgress(0.92);
+  await yieldFrame();
+
   // 6. 构建固定石纹黑白格地面、古典书架胡桃木纹理与四套昼夜时间光影古籍封面
   const { floorMap, floorBumpMap } = buildSchemeCheckerboardFloor(CHECKERBOARD_FLOOR_PALETTE, maxAniso);
   const { walnutWoodMap, walnutWoodBumpMap } = buildAntiqueWalnutTextures(maxAniso);
@@ -1497,6 +1555,7 @@ export async function createUnifiedArtPack(renderer, portalEntries) {
       covers: buildSchemeBookCovers(timePreset.bookPalettes, maxAniso),
     };
   }
+  reportProgress(1);
 
   return {
     pages: allPages,

@@ -250,8 +250,31 @@ export class BookOceanStage {
     }
   }
 
-  async init() {
-    this.textures = await createUnifiedArtPack(this.sceneManager.renderer, PORTAL_ENTRIES);
+  async init(options = {}) {
+    const { onProgress = null } = options || {};
+    const reportStageProgress = (ratio) => {
+      if (typeof onProgress === 'function') {
+        onProgress(Math.max(0, Math.min(1, ratio)));
+      }
+    };
+    const yieldFrame = () =>
+      new Promise((resolve) => {
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          resolve();
+        };
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(finish);
+        }
+        setTimeout(finish, 32);
+      });
+
+    this.textures = await createUnifiedArtPack(this.sceneManager.renderer, PORTAL_ENTRIES, (p) => {
+      reportStageProgress(p * 0.86);
+    });
+    await yieldFrame();
     const storeData = this.store?.data || null;
 
     this._buildDeskFloor();
@@ -280,6 +303,8 @@ export class BookOceanStage {
     this.fantasyFlora.setLibraryLadder(this.libraryLadder);
     this.fantasyFlora.setLibraryTables(this.libraryTables);
     this._populateLibraryPaperOcean(storeData);
+    reportStageProgress(0.92);
+    await yieldFrame();
 
     computeLocalRestHeights(this.sheets);
     for (let i = 0; i < this.sheets.length; i++) {
@@ -392,6 +417,7 @@ export class BookOceanStage {
     this._reconcileFloraSheets({ immediate: true });
     this.syncContentHighlights();
     this.dragController?.refreshInteractiveTargets();
+    reportStageProgress(1);
     if (this.store?.subscribe) {
       this._unsubscribeStore = this.store.subscribe(() => {
         this._getDeletedBookSet();

@@ -5,6 +5,168 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <link rel="icon" href="data:," />
     <title>隅</title>
+    <link rel="preload" as="image" href="./assets/ui/loading-track-frame.png" fetchpriority="high" />
+    <link rel="preload" as="image" href="./assets/ui/loading-quill-cursor.png" fetchpriority="high" />
+    <style id="scene-loader-critical">
+      html,
+      body,
+      #app {
+        background-color: #120e10;
+      }
+      body:not(.is-scene-ready) #hud-overlay {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      body:not(.is-scene-ready) #hud-overlay .hud-actions,
+      body:not(.is-scene-ready) #hud-overlay .hud-carrier-dock {
+        pointer-events: none;
+      }
+      #scene-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background:
+          radial-gradient(ellipse 58% 58% at 50% 47%, rgba(232, 186, 118, 0.14) 0%, rgba(18, 14, 16, 0) 72%),
+          #120e10;
+        opacity: 1;
+        transition: opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.68s linear;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      #scene-loader.is-fading {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      #scene-loader.is-done {
+        display: none;
+      }
+      .scene-loader-core {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        transform: translateY(-2.5vh);
+      }
+      .scene-loader-emblem {
+        position: relative;
+        width: 108px;
+        height: 108px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 18px;
+      }
+      .scene-loader-emblem-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .scene-loader-char {
+        position: relative;
+        font-family: "Songti SC", "STSong", "Noto Serif SC", "SimSun", Georgia, serif;
+        font-size: 40px;
+        font-weight: 400;
+        line-height: 1;
+        color: rgba(240, 216, 172, 0.92);
+        text-shadow: 0 0 18px rgba(235, 194, 118, 0.24);
+      }
+      .scene-loader-bar {
+        --load-pct: 0%;
+        position: relative;
+        width: min(560px, 86vw);
+        aspect-ratio: 3 / 1;
+      }
+      .scene-loader-slot {
+        position: absolute;
+        left: 14.65%;
+        right: 14.65%;
+        top: 40.2%;
+        height: 19.6%;
+        background: linear-gradient(180deg, rgba(10, 7, 7, 0.94) 0%, rgba(28, 21, 16, 0.88) 100%);
+        box-shadow:
+          inset 0 2px 5px rgba(0, 0, 0, 0.72),
+          0 0 0 1px rgba(213, 180, 122, 0.22);
+        overflow: hidden;
+      }
+      .scene-loader-fill {
+        position: relative;
+        height: 100%;
+        width: var(--load-pct);
+        background: linear-gradient(
+          90deg,
+          #6c4822 0%,
+          #b28644 38%,
+          #e0b66c 78%,
+          #f8e0a6 94%,
+          #fff2ce 100%
+        );
+        box-shadow: 0 0 18px rgba(236, 194, 112, 0.48);
+        will-change: width;
+      }
+      .scene-loader-frame {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        z-index: 2;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.28s ease;
+      }
+      .scene-loader-frame.is-loaded {
+        opacity: 1;
+      }
+      .scene-loader-quill-track {
+        position: absolute;
+        left: 14.65%;
+        right: 14.65%;
+        top: 40.2%;
+        height: 19.6%;
+        z-index: 3;
+        pointer-events: none;
+      }
+      .scene-loader-quill-anchor {
+        position: absolute;
+        left: var(--load-pct);
+        top: 0;
+        bottom: 0;
+        width: 0;
+        will-change: left;
+      }
+      .scene-loader-quill {
+        position: absolute;
+        left: -1.5px;
+        top: calc(50% + 1px);
+        height: 428.6%;
+        width: auto;
+        max-width: none;
+        transform-origin: 13.88% 89.47%;
+        transform: translate(-13.88%, -89.47%);
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.28s ease;
+        filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+      }
+      .scene-loader-quill.is-loaded {
+        opacity: 1;
+      }
+      .scene-loader-pct {
+        margin-top: -12px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        font-variant-numeric: tabular-nums;
+        color: rgba(218, 188, 134, 0.78);
+      }
+    </style>
   </head>
   <body>
     <div id="app">
@@ -444,7 +606,170 @@
       </div>
 
       <div id="subpage-portal-root" class="hidden" aria-hidden="true"></div>
+
+      <div id="scene-loader" role="progressbar" aria-label="隅" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="scene-loader-motes" aria-hidden="true">
+          <span class="scene-loader-mote"></span>
+          <span class="scene-loader-mote"></span>
+          <span class="scene-loader-mote"></span>
+          <span class="scene-loader-mote"></span>
+          <span class="scene-loader-mote"></span>
+          <span class="scene-loader-mote"></span>
+          <span class="scene-loader-mote"></span>
+          <span class="scene-loader-mote"></span>
+          <span class="scene-loader-mote"></span>
+          <span class="scene-loader-mote"></span>
+        </div>
+        <div class="scene-loader-core">
+          <div class="scene-loader-emblem" aria-hidden="true">
+            <svg class="scene-loader-emblem-svg" viewBox="0 0 116 116" fill="none">
+              <circle cx="58" cy="58" r="54" stroke="rgba(213, 180, 122, 0.26)" stroke-width="1.1" />
+              <circle cx="58" cy="58" r="44" stroke="rgba(213, 180, 122, 0.44)" stroke-width="0.95" />
+              <circle cx="58" cy="4" r="2" fill="rgba(228, 196, 138, 0.62)" />
+              <circle cx="58" cy="112" r="2" fill="rgba(228, 196, 138, 0.62)" />
+              <circle cx="4" cy="58" r="2" fill="rgba(228, 196, 138, 0.62)" />
+              <circle cx="112" cy="58" r="2" fill="rgba(228, 196, 138, 0.62)" />
+            </svg>
+            <span class="scene-loader-char">隅</span>
+          </div>
+
+          <div class="scene-loader-bar" id="scene-loader-bar">
+            <div class="scene-loader-slot">
+              <div class="scene-loader-fill" id="scene-loader-fill"></div>
+            </div>
+            <img
+              class="scene-loader-frame"
+              id="scene-loader-frame"
+              src="./assets/ui/loading-track-frame.png"
+              alt=""
+              draggable="false"
+              decoding="async"
+              fetchpriority="high"
+            />
+            <div class="scene-loader-quill-track" aria-hidden="true">
+              <div class="scene-loader-quill-anchor" id="scene-loader-quill-anchor">
+                <span class="scene-loader-nib-spark"></span>
+                <img
+                  class="scene-loader-quill"
+                  id="scene-loader-quill"
+                  src="./assets/ui/loading-quill-cursor.png"
+                  alt=""
+                  draggable="false"
+                  decoding="async"
+                  fetchpriority="high"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="scene-loader-pct" id="scene-loader-pct">0%</div>
+        </div>
+      </div>
     </div>
+    <script>
+      (function () {
+        var root = document.getElementById('scene-loader');
+        var bar = document.getElementById('scene-loader-bar');
+        var pctEl = document.getElementById('scene-loader-pct');
+        var frameImg = document.getElementById('scene-loader-frame');
+        var quillImg = document.getElementById('scene-loader-quill');
+        if (!root || !bar || !pctEl) return;
+
+        var markLoaded = function (img) {
+          if (!img) return;
+          if (img.complete && img.naturalWidth > 0) {
+            img.classList.add('is-loaded');
+          } else {
+            img.addEventListener('load', function () {
+              img.classList.add('is-loaded');
+            }, { once: true });
+          }
+        };
+        markLoaded(frameImg);
+        markLoaded(quillImg);
+
+        var targetPct = 1;
+        var displayPct = 0;
+        var lastShownInt = -1;
+        var hasExternalProgress = false;
+        var finishRequested = false;
+        var dismissed = false;
+        var rafId = 0;
+        var startTs = performance.now();
+
+        var applyVisual = function (val) {
+          var clamped = Math.max(0, Math.min(100, val));
+          bar.style.setProperty('--load-pct', clamped.toFixed(2) + '%');
+          var rounded = Math.round(clamped);
+          if (rounded !== lastShownInt) {
+            lastShownInt = rounded;
+            pctEl.textContent = rounded + '%';
+            root.setAttribute('aria-valuenow', String(rounded));
+          }
+        };
+
+        var dismissOverlay = function () {
+          if (dismissed) return;
+          dismissed = true;
+          applyVisual(100);
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+          window.setTimeout(function () {
+            document.body.classList.add('is-scene-ready');
+            root.classList.add('is-fading');
+            window.setTimeout(function () {
+              root.classList.add('is-done');
+            }, 720);
+          }, 180);
+        };
+
+        var tick = function (now) {
+          if (dismissed) return;
+          if (!hasExternalProgress && !finishRequested) {
+            var sec = Math.max(0, (now - startTs) * 0.001);
+            var trickle = 8 * (1 - Math.exp(-sec * 0.9));
+            if (trickle > targetPct) targetPct = trickle;
+          }
+          var diff = targetPct - displayPct;
+          var rate = finishRequested ? 0.24 : 0.14;
+          if (Math.abs(diff) < 0.08) {
+            displayPct = targetPct;
+          } else {
+            displayPct += diff * rate;
+          }
+          applyVisual(displayPct);
+
+          if (finishRequested && displayPct >= 99.6) {
+            dismissOverlay();
+            return;
+          }
+          rafId = requestAnimationFrame(tick);
+        };
+        rafId = requestAnimationFrame(tick);
+
+        window.__TDEX_LOADER__ = {
+          setProgress: function (pct) {
+            var n = Number(pct);
+            if (!Number.isFinite(n)) return;
+            hasExternalProgress = true;
+            var next = Math.max(0, Math.min(100, n));
+            if (next > targetPct) targetPct = next;
+          },
+          finish: function () {
+            if (dismissed) return;
+            hasExternalProgress = true;
+            finishRequested = true;
+            targetPct = 100;
+            window.setTimeout(dismissOverlay, 480);
+          },
+          isDone: function () {
+            return dismissed;
+          },
+        };
+      })();
+    </script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

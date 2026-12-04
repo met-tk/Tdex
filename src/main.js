@@ -20,6 +20,9 @@ import { FloraStudioBar } from './ui/FloraStudioBar.js';
 import { BookshelfStudioBar } from './ui/BookshelfStudioBar.js';
 
 async function bootstrap() {
+  const loader = window.__TDEX_LOADER__ || null;
+  loader?.setProgress?.(10);
+
   const container = document.getElementById('canvas-container');
   const charBtn = document.getElementById('switch-char-btn');
   const timeBtn = document.getElementById('switch-time-btn');
@@ -39,6 +42,7 @@ async function bootstrap() {
 
   const store = new LibraryStore();
   await store.init();
+  loader?.setProgress?.(14);
 
   if (adminBtn && store.canEdit) {
     adminBtn.classList.remove('hidden');
@@ -171,8 +175,13 @@ async function bootstrap() {
     },
   });
 
-  await stage.init();
+  await stage.init({
+    onProgress: (stageRatio) => {
+      loader?.setProgress?.(14 + stageRatio * 82);
+    },
+  });
   store.bindStage(stage);
+  loader?.setProgress?.(97);
 
   adminModal = new LibraryAdminModal(portalRoot, {
     store,
@@ -648,6 +657,13 @@ async function bootstrap() {
     sceneManager.render();
   });
 
+  // 立即完成首帧 WebGL 渲染后再温和揭幕，杜绝加载页退场瞬间闪黑或提前露按钮
+  sceneManager.update(0.016, 0);
+  stage.update(0, 0.016);
+  sceneManager.render();
+  loader?.setProgress?.(100);
+  loader?.finish?.();
+
   window.__BOOK_OCEAN__ = {
     getSheetCount: () => stage.sheets.length,
     getPortalCount: () => stage.portalSheets.length,
@@ -956,4 +972,7 @@ async function bootstrap() {
   });
 }
 
-bootstrap();
+bootstrap().catch((err) => {
+  console.error('[Tdex] Bootstrap failed:', err);
+  window.__TDEX_LOADER__?.finish?.();
+});
