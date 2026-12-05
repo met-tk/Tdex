@@ -1,0 +1,1222 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-02T20:44:26.482Z",
+  "customBooks": [
+    {
+      "id": "book-custom-mx4bmulp-6y1",
+      "paletteKey": "emerald",
+      "ribbonColor": "#7d282b",
+      "initiallyOpen": false,
+      "spreadSeed": 4
+    },
+    {
+      "id": "book-blank-mx6lgffr-19-5dx",
+      "paletteKey": "plum",
+      "variantId": "archival_label",
+      "ribbonColor": "#9a7b4c",
+      "initiallyOpen": false,
+      "spreadSeed": 5,
+      "x": -4.123,
+      "z": -0.5118,
+      "rot": -0.2171,
+      "width": 0.78,
+      "height": 1.06,
+      "thickness": 0.21
+    },
+    {
+      "id": "book-blank-mx6lgfsp-20-2z9",
+      "paletteKey": "plum",
+      "variantId": "grimoire_medallion",
+      "ribbonColor": "#9a7b4c",
+      "initiallyOpen": false,
+      "spreadSeed": 2,
+      "x": -3.3384,
+      "z": 1.3713,
+      "rot": -1.7214,
+      "width": 0.91,
+      "height": 1.19,
+      "thickness": 0.25
+    },
+    {
+      "id": "book-blank-mx6lgfz7-21-4gg",
+      "paletteKey": "plum",
+      "variantId": "archival_label",
+      "ribbonColor": "#9a7b4c",
+      "initiallyOpen": false,
+      "spreadSeed": 0,
+      "x": -3.4858,
+      "z": 1.2768,
+      "rot": -0.6587,
+      "width": 0.8,
+      "height": 1.09,
+      "thickness": 0.23,
+      "stackedOnId": "book-blank-mx6lgfsp-20-2z9"
+    },
+    {
+      "id": "book-blank-mx6lgg4f-22-7i",
+      "paletteKey": "burgundy",
+      "variantId": "classic_ribbed",
+      "ribbonColor": "#8d6c3c",
+      "initiallyOpen": false,
+      "spreadSeed": 0,
+      "x": -3.6171,
+      "z": 1.3026,
+      "rot": 2.1119,
+      "width": 0.86,
+      "height": 1.11,
+      "thickness": 0.21,
+      "stackedOnId": "book-blank-mx6lgfz7-21-4gg"
+    },
+    {
+      "id": "book-blank-mx6lggiw-23-4b4",
+      "paletteKey": "bronze",
+      "variantId": "quarter_bound",
+      "ribbonColor": "#6d2326",
+      "initiallyOpen": false,
+      "spreadSeed": 2,
+      "x": -4.154,
+      "z": -0.3728,
+      "rot": -2.0726,
+      "width": 0.84,
+      "height": 1.05,
+      "thickness": 0.19,
+      "stackedOnId": "book-blank-mx6lgffr-19-5dx"
+    },
+    {
+      "id": "book-blank-mx6lggou-24-oh",
+      "paletteKey": "vellum",
+      "variantId": "quarter_bound",
+      "ribbonColor": "#863733",
+      "initiallyOpen": false,
+      "spreadSeed": 1,
+      "x": -4.1134,
+      "z": -0.2451,
+      "rot": -0.9175,
+      "width": 0.84,
+      "height": 1.06,
+      "thickness": 0.19,
+      "stackedOnId": "book-blank-mx6lggiw-23-4b4"
+    },
+    {
+      "id": "book-blank-mx6lggub-25-31m",
+      "paletteKey": "plum",
+      "variantId": "grimoire_medallion",
+      "ribbonColor": "#9a7b4c",
+      "initiallyOpen": false,
+      "spreadSeed": 3,
+      "x": -4.0837,
+      "z": -0.1515,
+      "rot": 1.7684,
+      "width": 0.84,
+      "height": 1.1,
+      "thickness": 0.25,
+      "stackedOnId": "book-blank-mx6lggou-24-oh"
+    },
+    {
+      "id": "book-blank-mx6lggz6-26-6kq",
+      "paletteKey": "prussian",
+      "variantId": "slim_chapbook",
+      "ribbonColor": "#8d6c3c",
+      "initiallyOpen": false,
+      "spreadSeed": 4,
+      "x": -4.0087,
+      "z": -0.1066,
+      "rot": 1.2025,
+      "width": 0.74,
+      "height": 0.98,
+      "thickness": 0.15,
+      "stackedOnId": "book-blank-mx6lggub-25-31m"
+    },
+    {
+      "id": "book-blank-mx6lgh4h-27-u9",
+      "paletteKey": "plum",
+      "variantId": "classic_ribbed",
+      "ribbonColor": "#9a7b4c",
+      "initiallyOpen": false,
+      "spreadSeed": 1,
+      "x": -3.9556,
+      "z": -0.0842,
+      "rot": -2.4569,
+      "width": 0.78,
+      "height": 1.01,
+      "thickness": 0.21,
+      "stackedOnId": "book-blank-mx6lggz6-26-6kq"
+    },
+    {
+      "id": "book-blank-mx6lghdg-28-74t",
+      "paletteKey": "celadon",
+      "variantId": "archival_label",
+      "ribbonColor": "#8f473e",
+      "initiallyOpen": false,
+      "spreadSeed": 0,
+      "x": -3.9508,
+      "z": -0.1647,
+      "rot": -0.0809,
+      "width": 0.77,
+      "height": 1.05,
+      "thickness": 0.22,
+      "stackedOnId": "book-blank-mx6lgh4h-27-u9"
+    },
+    {
+      "id": "book-blank-mx6lghj2-29-4mt",
+      "paletteKey": "burgundy",
+      "variantId": "grimoire_medallion",
+      "ribbonColor": "#8d6c3c",
+      "initiallyOpen": false,
+      "spreadSeed": 1,
+      "x": -3.8925,
+      "z": -0.2219,
+      "rot": -2.0618,
+      "width": 0.84,
+      "height": 1.09,
+      "thickness": 0.27,
+      "stackedOnId": "book-blank-mx6lghdg-28-74t"
+    },
+    {
+      "id": "book-blank-mx6lghot-30-3sl",
+      "paletteKey": "vellum",
+      "variantId": "grimoire_medallion",
+      "ribbonColor": "#863733",
+      "initiallyOpen": false,
+      "spreadSeed": 4,
+      "x": -2.4141,
+      "z": -0.3565,
+      "rot": -1.3805,
+      "width": 0.84,
+      "height": 1.1,
+      "thickness": 0.24
+    },
+    {
+      "id": "book-blank-mx6lghu8-31-24f",
+      "paletteKey": "vellum",
+      "variantId": "archival_label",
+      "ribbonColor": "#863733",
+      "initiallyOpen": false,
+      "spreadSeed": 3,
+      "x": -3.5635,
+      "z": -1.7681,
+      "rot": 2.6559,
+      "width": 0.81,
+      "height": 1.1,
+      "thickness": 0.22
+    },
+    {
+      "id": "book-blank-mx6lgi2r-32-yt",
+      "paletteKey": "emerald",
+      "variantId": "classic_ribbed",
+      "ribbonColor": "#7d282b",
+      "initiallyOpen": false,
+      "spreadSeed": 0,
+      "x": -1.9295,
+      "z": 1.6528,
+      "rot": -0.7748,
+      "width": 0.79,
+      "height": 1.02,
+      "thickness": 0.21
+    }
+  ],
+  "deletedBookIds": [
+    "open_tl"
+  ],
+  "customSheets": [],
+  "deletedSheetIds": [
+    "sheet-015",
+    "sheet-033",
+    "sheet-069",
+    "sheet-077",
+    "sheet-104",
+    "sheet-116",
+    "sheet-126",
+    "sheet-136",
+    "sheet-146",
+    "sheet-189",
+    "sheet-210",
+    "sheet-229",
+    "sheet-234",
+    "sheet-236",
+    "sheet-257",
+    "sheet-261",
+    "sheet-284",
+    "sheet-549",
+    "sheet-551",
+    "sheet-563",
+    "sheet-582",
+    "sheet-586",
+    "sheet-592",
+    "sheet-596",
+    "sheet-025",
+    "sheet-042",
+    "sheet-162",
+    "sheet-187",
+    "sheet-290",
+    "sheet-379",
+    "sheet-410",
+    "sheet-414",
+    "sheet-419",
+    "sheet-442",
+    "sheet-457",
+    "sheet-496",
+    "sheet-506",
+    "sheet-510",
+    "sheet-513",
+    "sheet-524",
+    "sheet-529",
+    "sheet-541",
+    "sheet-554",
+    "sheet-562",
+    "sheet-590",
+    "sheet-593",
+    "sheet-607",
+    "sheet-630",
+    "sheet-048",
+    "sheet-065",
+    "sheet-076",
+    "sheet-087",
+    "sheet-122",
+    "sheet-137",
+    "sheet-152",
+    "sheet-154",
+    "sheet-212",
+    "sheet-243",
+    "sheet-245",
+    "sheet-272",
+    "sheet-277",
+    "sheet-287",
+    "sheet-387",
+    "sheet-408",
+    "sheet-417",
+    "sheet-437",
+    "sheet-467",
+    "sheet-486",
+    "sheet-568",
+    "sheet-583",
+    "sheet-610",
+    "sheet-619",
+    "sheet-017",
+    "sheet-020",
+    "sheet-023",
+    "sheet-026",
+    "sheet-043",
+    "sheet-086",
+    "sheet-099",
+    "sheet-124",
+    "sheet-135",
+    "sheet-160",
+    "sheet-174",
+    "sheet-176",
+    "sheet-181",
+    "sheet-199",
+    "sheet-219",
+    "sheet-222",
+    "sheet-297",
+    "sheet-402",
+    "sheet-420",
+    "sheet-447",
+    "sheet-454",
+    "sheet-462",
+    "sheet-543",
+    "sheet-595",
+    "sheet-047",
+    "sheet-051",
+    "sheet-055",
+    "sheet-095",
+    "sheet-115",
+    "sheet-120",
+    "sheet-140",
+    "sheet-186",
+    "sheet-200",
+    "sheet-221",
+    "sheet-238",
+    "sheet-268",
+    "sheet-293",
+    "sheet-300",
+    "sheet-431",
+    "sheet-461",
+    "sheet-489",
+    "sheet-505",
+    "sheet-509",
+    "sheet-557",
+    "sheet-558",
+    "sheet-580",
+    "sheet-591",
+    "sheet-598",
+    "sheet-022",
+    "sheet-044",
+    "sheet-074",
+    "sheet-083",
+    "sheet-111",
+    "sheet-148",
+    "sheet-153",
+    "sheet-177",
+    "sheet-178",
+    "sheet-224",
+    "sheet-231",
+    "sheet-240",
+    "sheet-267",
+    "sheet-292",
+    "sheet-432",
+    "sheet-441",
+    "sheet-456",
+    "sheet-499",
+    "sheet-504",
+    "sheet-518",
+    "sheet-521",
+    "sheet-564",
+    "sheet-571",
+    "sheet-632",
+    "sheet-024",
+    "sheet-027",
+    "sheet-094",
+    "sheet-100",
+    "sheet-109",
+    "sheet-119",
+    "sheet-168",
+    "sheet-250",
+    "sheet-269",
+    "sheet-295",
+    "sheet-422",
+    "sheet-464",
+    "sheet-490",
+    "sheet-502",
+    "sheet-519",
+    "sheet-525",
+    "sheet-546",
+    "sheet-548",
+    "sheet-561",
+    "sheet-573",
+    "sheet-588",
+    "sheet-608",
+    "sheet-612",
+    "sheet-620",
+    "sheet-005",
+    "sheet-050",
+    "sheet-054",
+    "sheet-056",
+    "sheet-066",
+    "sheet-067",
+    "sheet-079",
+    "sheet-096",
+    "sheet-105",
+    "sheet-112",
+    "sheet-141",
+    "sheet-163",
+    "sheet-164",
+    "sheet-217",
+    "sheet-218",
+    "sheet-244",
+    "sheet-282",
+    "sheet-298",
+    "sheet-301",
+    "sheet-425",
+    "sheet-512",
+    "sheet-556",
+    "sheet-604",
+    "sheet-635",
+    "sheet-007",
+    "sheet-039",
+    "sheet-142",
+    "sheet-165",
+    "sheet-173",
+    "sheet-180",
+    "sheet-213",
+    "sheet-249",
+    "sheet-265",
+    "sheet-279",
+    "sheet-281",
+    "sheet-294",
+    "sheet-388",
+    "sheet-391",
+    "sheet-403",
+    "sheet-415",
+    "sheet-416",
+    "sheet-421",
+    "sheet-463",
+    "sheet-494",
+    "sheet-507",
+    "sheet-553",
+    "sheet-575",
+    "sheet-578",
+    "sheet-030",
+    "sheet-059",
+    "sheet-070",
+    "sheet-072",
+    "sheet-078",
+    "sheet-082",
+    "sheet-085",
+    "sheet-091",
+    "sheet-114",
+    "sheet-123",
+    "sheet-183",
+    "sheet-185",
+    "sheet-191",
+    "sheet-193",
+    "sheet-196",
+    "sheet-202",
+    "sheet-205",
+    "sheet-209",
+    "sheet-225",
+    "sheet-227",
+    "sheet-242",
+    "sheet-253",
+    "sheet-256",
+    "sheet-275",
+    "sheet-098",
+    "sheet-150",
+    "sheet-351",
+    "sheet-470",
+    "sheet-539",
+    "sheet-559",
+    "sheet-045",
+    "sheet-439",
+    "sheet-198",
+    "sheet-611",
+    "sheet-127",
+    "sheet-471",
+    "sheet-260",
+    "sheet-535",
+    "sheet-305",
+    "sheet-327",
+    "sheet-329",
+    "sheet-361",
+    "sheet-480",
+    "sheet-625",
+    "sheet-029",
+    "sheet-161",
+    "sheet-345",
+    "sheet-633",
+    "sheet-108",
+    "sheet-627",
+    "sheet-360",
+    "sheet-139",
+    "sheet-516",
+    "sheet-572",
+    "sheet-466",
+    "sheet-106",
+    "sheet-208",
+    "sheet-579",
+    "sheet-517",
+    "sheet-605",
+    "sheet-446",
+    "sheet-052",
+    "sheet-133",
+    "sheet-204",
+    "sheet-255",
+    "sheet-615",
+    "sheet-088",
+    "sheet-449",
+    "sheet-313",
+    "sheet-622",
+    "sheet-597",
+    "sheet-090",
+    "sheet-418",
+    "sheet-459",
+    "sheet-498",
+    "sheet-476",
+    "sheet-280",
+    "sheet-601",
+    "sheet-570",
+    "sheet-158",
+    "sheet-273",
+    "sheet-436",
+    "sheet-035",
+    "sheet-427",
+    "sheet-602",
+    "sheet-214",
+    "sheet-599",
+    "sheet-534",
+    "sheet-266",
+    "sheet-286",
+    "sheet-002",
+    "sheet-061",
+    "sheet-482",
+    "sheet-603",
+    "sheet-312",
+    "sheet-555",
+    "sheet-226",
+    "sheet-424",
+    "sheet-011",
+    "sheet-527",
+    "sheet-151",
+    "sheet-629",
+    "sheet-145",
+    "sheet-068",
+    "sheet-567",
+    "sheet-166",
+    "sheet-532",
+    "sheet-501",
+    "sheet-117",
+    "sheet-438",
+    "sheet-247",
+    "sheet-233",
+    "sheet-283",
+    "sheet-469",
+    "sheet-080",
+    "sheet-453",
+    "sheet-304",
+    "sheet-585",
+    "sheet-058",
+    "sheet-159",
+    "sheet-523",
+    "sheet-634",
+    "sheet-073",
+    "sheet-617",
+    "sheet-259",
+    "sheet-455",
+    "sheet-533",
+    "sheet-458",
+    "sheet-170",
+    "sheet-223",
+    "sheet-206",
+    "sheet-291",
+    "sheet-131",
+    "sheet-103",
+    "sheet-485",
+    "sheet-271",
+    "sheet-395",
+    "sheet-190",
+    "sheet-406",
+    "sheet-492",
+    "sheet-110",
+    "sheet-389",
+    "sheet-606",
+    "sheet-195",
+    "sheet-320",
+    "sheet-337",
+    "sheet-581",
+    "sheet-138",
+    "sheet-383",
+    "sheet-451",
+    "sheet-179",
+    "sheet-530",
+    "sheet-184",
+    "sheet-285",
+    "sheet-440",
+    "sheet-477",
+    "sheet-239",
+    "sheet-407",
+    "sheet-487",
+    "sheet-063",
+    "sheet-483",
+    "sheet-171",
+    "sheet-201",
+    "sheet-009",
+    "sheet-071",
+    "sheet-542",
+    "sheet-296",
+    "sheet-175",
+    "sheet-248",
+    "sheet-289",
+    "sheet-600",
+    "sheet-197",
+    "sheet-423",
+    "sheet-550",
+    "sheet-232",
+    "sheet-587",
+    "sheet-552",
+    "sheet-064",
+    "sheet-544",
+    "sheet-003",
+    "sheet-473",
+    "sheet-237",
+    "sheet-324",
+    "sheet-623",
+    "sheet-386"
+  ],
+  "booksContent": {
+    "open_br": {
+      "id": "open_br",
+      "title": "半厚涂水粉与光影手记",
+      "subtitle": "Volume II · Gouache, Shadows & Relief",
+      "paletteKey": "burgundy",
+      "ribbonColor": "#8d6c3c",
+      "pages": [
+        {
+          "id": "p_open_br_1",
+          "chapterLabel": "色彩哲学",
+          "blocks": [
+            {
+              "id": "b_obr_1_1",
+              "type": "heading",
+              "level": 1,
+              "align": "center",
+              "text": "半厚涂水粉与光影手记"
+            },
+            {
+              "id": "b_obr_1_2",
+              "type": "paragraph",
+              "align": "left",
+              "text": "本卷记录画室内的矿物颜料调配方式，以及如何让二维手绘笔触在三维俯视镜头下仍旧保有一致的纸张肌理与温度。"
+            },
+            {
+              "id": "b_obr_1_3",
+              "type": "quote",
+              "text": "放弃纯黑压暗，改用烘焙胡桃棕与灰蓝环境色互染，阴影便有了木质书房的温度。",
+              "cite": "配色日记 · 第十二页"
+            }
+          ]
+        },
+        {
+          "id": "p_open_br_2",
+          "chapterLabel": "矿物色盘",
+          "blocks": [
+            {
+              "id": "b_obr_2_2",
+              "type": "image",
+              "url": "/assets/stage1/prop-watercolor-kit.png",
+              "caption": "画室瓷盘常备色系：生赭、暖象牙、熟褐、鼠尾草绿与灰靛青。"
+            },
+            {
+              "id": "b_obr_2_1",
+              "type": "heading",
+              "level": 2,
+              "align": "left",
+              "text": "低饱和度矿物暖调"
+            },
+            {
+              "id": "b_obr_2_3",
+              "type": "paragraph",
+              "align": "left",
+              "text": "白日午后以温润杏仁金作斜射主光，黄昏时加入暮橙与旧玫瑰紫灰过渡，深夜则只余台灯与书架暗处的一盏微灯守候。"
+            }
+          ]
+        },
+        {
+          "id": "p_open_br_3",
+          "chapterLabel": "水粉重塑",
+          "blocks": [
+            {
+              "id": "b_obr_3_1",
+              "type": "heading",
+              "level": 2,
+              "align": "left",
+              "text": "各向异性笔触重塑法则"
+            },
+            {
+              "id": "b_obr_3_2",
+              "type": "paragraph",
+              "align": "left",
+              "text": "沿着衣褶与长发的切向结构张量扫过椭圆 Kuwahara 笔触，把生硬的数字线稿融化为厚实沉稳的色块，再对五官与发梢做细笔保护。"
+            },
+            {
+              "id": "b_obr_3_3",
+              "type": "divider",
+              "style": "single"
+            },
+            {
+              "id": "b_obr_3_4",
+              "type": "paragraph",
+              "align": "left",
+              "text": "只有当人物、散页与地面石砖维持相近的哑光粗糙度区间时，整张画面才不会出现漂浮的塑料反光。"
+            }
+          ]
+        },
+        {
+          "id": "p_open_br_4",
+          "chapterLabel": "轮廓浮雕",
+          "blocks": [
+            {
+              "id": "b_obr_4_1",
+              "type": "heading",
+              "level": 2,
+              "align": "left",
+              "text": "双层接触阴影与斜光法线"
+            },
+            {
+              "id": "b_obr_4_2",
+              "type": "paragraph",
+              "align": "left",
+              "text": "从透明剪影自动提取有向距离场（SDF）隆起曲面，贴近地面的部分铺一层极窄的接触闭塞暗影，再随太阳方位角拉出一层柔软长影，使平面立绘在桌面上拥有真实的厚度与份量。"
+            }
+          ]
+        },
+        {
+          "id": "p_open_br_5",
+          "chapterLabel": "昼夜四时",
+          "blocks": [
+            {
+              "id": "b_obr_5_1",
+              "type": "heading",
+              "level": 2,
+              "align": "left",
+              "text": "四时光影观察表"
+            },
+            {
+              "id": "b_obr_5_2",
+              "type": "paragraph",
+              "align": "left",
+              "text": "清晨薄雾（Morning Mist）：天光清冷透明，影子短促浅淡；午后暖阳（Afternoon Sun）：日光长斜，木纹与金箔温热发光；琥珀黄昏（Amber Dusk）：晚霞漫入，暗角深邃；静夜微澜（Midnight Study）：墨蓝夜色覆盖四隅，唯有案心一点聚光。"
+            }
+          ]
+        },
+        {
+          "id": "p_open_br_6",
+          "chapterLabel": "画论摘录",
+          "blocks": [
+            {
+              "id": "b_obr_6_1",
+              "type": "heading",
+              "level": 2,
+              "align": "left",
+              "text": "待补充的新绘卷栏"
+            },
+            {
+              "id": "b_obr_6_2",
+              "type": "paragraph",
+              "align": "left",
+              "text": "本页保留为画作草图与上色思路扩充位，随时可通过上方编辑开关或后台批量导入更新更多作品展示与技术拆解。"
+            }
+          ]
+        }
+      ]
+    },
+    "left_bottom": {
+      "id": "left_bottom",
+      "title": "负和声与夜曲草稿集",
+      "subtitle": "Volume III · Negative Harmony Sketchbook",
+      "paletteKey": "prussian",
+      "ribbonColor": "#8d6c3c",
+      "pages": []
+    },
+    "right_emerald": {
+      "id": "right_emerald",
+      "title": "植物标本与远行博物志",
+      "subtitle": "Volume IV · Herbarium & Travels",
+      "paletteKey": "emerald",
+      "ribbonColor": "#7d282b",
+      "pages": [
+        {
+          "id": "p_re_1",
+          "chapterLabel": "卷首",
+          "blocks": [
+            {
+              "id": "b_re_1_1",
+              "type": "heading",
+              "level": 1,
+              "align": "center",
+              "text": "植物标本与远行博物志"
+            },
+            {
+              "id": "b_re_1_2",
+              "type": "image",
+              "url": "/assets/stage1/prop-pressed-botanicals.png",
+              "caption": "挟在厚精装页间的尤加利细枝与浅杏茶花。"
+            },
+            {
+              "id": "b_re_1_3",
+              "type": "paragraph",
+              "align": "left",
+              "text": "每趟短途散步归来，衣袋或素描本夹层里总会多出几片落叶或枯枝。用吸墨水粉纸压平风干后，它们便顺理成章地成为画室档案的一部分。"
+            }
+          ]
+        },
+        {
+          "id": "p_re_2",
+          "chapterLabel": "银杏金钥",
+          "blocks": [
+            {
+              "id": "b_re_2_1",
+              "type": "heading",
+              "level": 2,
+              "align": "left",
+              "text": "十月末的银杏与铜钥"
+            },
+            {
+              "id": "b_re_2_2",
+              "type": "paragraph",
+              "align": "left",
+              "text": "深秋图书馆台阶旁捡到的两片扇形叶，边缘尚留着淡淡枯绿。和旧书箱的黄铜小钥匙用麻绳系在一起，刚好压住容易卷曲的便签页角。"
+            }
+          ]
+        },
+        {
+          "id": "p_re_3",
+          "chapterLabel": "茶水笔记",
+          "blocks": [
+            {
+              "id": "b_re_3_1",
+              "type": "heading",
+              "level": 2,
+              "align": "left",
+              "text": "红茶染纸与干燥时光"
+            },
+            {
+              "id": "b_re_3_2",
+              "type": "paragraph",
+              "align": "left",
+              "text": "用秋摘大吉岭茶汤与少许咖啡淡扫绵纸边缘，再压上一枚未干透的冷压印痕，能够长久保留温和沉静的旧档色泽。"
+            }
+          ]
+        },
+        {
+          "id": "p_re_4",
+          "chapterLabel": "星象手记",
+          "blocks": [
+            {
+              "id": "b_re_4_1",
+              "type": "heading",
+              "level": 2,
+              "align": "left",
+              "text": "冬夜行路星图观察"
+            },
+            {
+              "id": "b_re_4_2",
+              "type": "paragraph",
+              "align": "left",
+              "text": "猎户座与天狼星升起于东南地平线之际，也是年末整理画册与设定大纲最安静的季节。"
+            }
+          ]
+        },
+        {
+          "id": "p_re_5",
+          "chapterLabel": "索引",
+          "blocks": [
+            {
+              "id": "b_re_5_1",
+              "type": "heading",
+              "level": 2,
+              "align": "left",
+              "text": "标本补录区"
+            },
+            {
+              "id": "b_re_5_2",
+              "type": "paragraph",
+              "align": "left",
+              "text": "可通过编辑器继续追加采样地点、植物照片卡片与野外写生记录。"
+            }
+          ]
+        }
+      ]
+    },
+    "left_top": {
+      "id": "left_top",
+      "title": "未启封草稿册（左栈上卷）",
+      "subtitle": "Blank Volume · Interactive 3D Flip Demo",
+      "paletteKey": "burgundy",
+      "ribbonColor": "#6d2326",
+      "pages": []
+    },
+    "bl_bronze": {
+      "id": "bl_bronze",
+      "title": "铜褐空白手记册",
+      "subtitle": "Blank Volume · Interactive 3D Flip Demo",
+      "paletteKey": "bronze",
+      "ribbonColor": "#6d2326",
+      "pages": []
+    },
+    "tr_bottom": {
+      "id": "tr_bottom",
+      "title": "深绿待写画谱（右上底层）",
+      "subtitle": "Blank Volume · Interactive 3D Flip Demo",
+      "paletteKey": "emerald",
+      "ribbonColor": "#7d282b",
+      "pages": []
+    },
+    "tr_top": {
+      "id": "tr_top",
+      "title": "酒红待写手账（右上顶卷）",
+      "subtitle": "Blank Volume · Interactive 3D Flip Demo",
+      "paletteKey": "burgundy",
+      "ribbonColor": "#8d6c3c",
+      "pages": []
+    },
+    "book-custom-mx4bmulp-6y1": {
+      "id": "book-custom-mx4bmulp-6y1",
+      "title": "我自己创建的",
+      "subtitle": "Custom Folio Volume",
+      "paletteKey": "emerald",
+      "ribbonColor": "#7d282b",
+      "pages": [
+        {
+          "id": "pg_mx4bmulp_0",
+          "chapterLabel": "卷首扉页",
+          "blocks": [
+            {
+              "id": "blk_mx4bmulp_e4ay1",
+              "type": "heading",
+              "level": 1,
+              "align": "center",
+              "text": "我自己创建的"
+            },
+            {
+              "id": "blk_mx4bmulp_7m4ao",
+              "type": "paragraph",
+              "align": "left",
+              "text": "这是一本新装订的精装藏书，可在编辑模式中续写更多页或批量灌入文稿。"
+            }
+          ]
+        },
+        {
+          "id": "pg_mx4bmulp_1",
+          "chapterLabel": "第二页",
+          "blocks": [
+            {
+              "id": "blk_mx4bmulp_pc2zd",
+              "type": "paragraph",
+              "align": "left",
+              "text": "双联右侧空白承接页。"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "sheetsContent": {
+    "portal-about": {
+      "id": "portal-about",
+      "title": "关于与人物设定档案",
+      "subtitle": "Chapter I · Origin Character Lore",
+      "blocks": [
+        {
+          "id": "b_pa_1",
+          "type": "heading",
+          "level": 1,
+          "align": "center",
+          "text": "关于与人物设定档案"
+        },
+        {
+          "id": "b_pa_2",
+          "type": "quote",
+          "text": "所有未写完的梦，都会落成身旁温热的纸页。",
+          "cite": "Chapter I · 灰玫瑰丝带信物笺"
+        },
+        {
+          "id": "b_pa_3",
+          "type": "image",
+          "url": "/assets/stage1/entry-about.png",
+          "caption": "人物设定卡原件：以低饱和矿物水粉描绘的散页守梦人。"
+        },
+        {
+          "id": "b_pa_4",
+          "type": "paragraph",
+          "align": "left",
+          "text": "这里是一座由手稿、草图与旧书堆叠而成的私人创作庭院。每一位到访的朋友，都可以通过右上角的切换图标，观察四组不同光影心境下的角色设定。"
+        },
+        {
+          "id": "b_pa_5",
+          "type": "divider",
+          "style": "single"
+        },
+        {
+          "id": "b_pa_6",
+          "type": "paragraph",
+          "align": "left",
+          "text": "庭院里的每一张散落书页、桌面上每一本精装册都已支持独立点击查看与模块化内容编排。"
+        }
+      ]
+    },
+    "portal-gallery": {
+      "id": "portal-gallery",
+      "title": "插画与作品集画廊",
+      "subtitle": "Chapter II · Selected Paintings & Studies",
+      "blocks": [
+        {
+          "id": "b_pg_1",
+          "type": "heading",
+          "level": 1,
+          "align": "center",
+          "text": "插画与作品集画廊"
+        },
+        {
+          "id": "b_pg_2",
+          "type": "quote",
+          "text": "以哑光笔触留住空气的温度，不设边框。",
+          "cite": "Chapter II · 水彩试色与干叶笺"
+        },
+        {
+          "id": "b_pg_3",
+          "type": "image",
+          "url": "/assets/stage1/entry-gallery.png",
+          "caption": "插画入口手稿原貌，夹着干燥尤加利叶与淡彩试色条。"
+        },
+        {
+          "id": "b_pg_4",
+          "type": "paragraph",
+          "align": "left",
+          "text": "收录个人原创插画、角色视觉图与光影色彩小稿。偏爱低至中饱和度的矿物粉彩过渡，让暖光与冷影在棉纸纹路间自然渗透。"
+        },
+        {
+          "id": "b_pg_5",
+          "type": "paragraph",
+          "align": "left",
+          "text": "后续新作可以直接在编辑态中上传本地图片或填写作品外链地址，实时增添新的展陈卡片与配文。"
+        }
+      ]
+    },
+    "portal-notes": {
+      "id": "portal-notes",
+      "title": "手札随笔与创作日志",
+      "subtitle": "Chapter III · Marginalia & Daily Notes",
+      "blocks": [
+        {
+          "id": "b_pn_1",
+          "type": "heading",
+          "level": 1,
+          "align": "center",
+          "text": "手札随笔与创作日志"
+        },
+        {
+          "id": "b_pn_2",
+          "type": "quote",
+          "text": "在草稿纸的折角处，藏着比成品更诚实的笔迹。",
+          "cite": "Chapter III · 黄铜回形针便签"
+        },
+        {
+          "id": "b_pn_3",
+          "type": "paragraph",
+          "align": "left",
+          "text": "这里存放着不成体系的绘画复盘、配色笔记、音乐和弦小节摘录与日常随想。比起规整的长文，更像夹在回形针下随时抽出来看的一叠便签。"
+        },
+        {
+          "id": "b_pn_4",
+          "type": "divider",
+          "style": "diamond"
+        },
+        {
+          "id": "b_pn_5",
+          "type": "paragraph",
+          "align": "left",
+          "text": "如果你有大量零散的随笔 Markdown 文件，还可以打开后台管理面板一键批量分发写入空闲散页中。"
+        }
+      ]
+    },
+    "portal-contact": {
+      "id": "portal-contact",
+      "title": "联络与社交信笺",
+      "subtitle": "Chapter IV · Correspondence & Links",
+      "blocks": [
+        {
+          "id": "b_pc_1",
+          "type": "heading",
+          "level": 1,
+          "align": "center",
+          "text": "联络与社交信笺"
+        },
+        {
+          "id": "b_pc_2",
+          "type": "quote",
+          "text": "若你拾起这页带火漆印的信纸，欢迎捎来远方的回音。",
+          "cite": "Chapter IV · 蜂蜡火漆信笺"
+        },
+        {
+          "id": "b_pc_3",
+          "type": "image",
+          "url": "/assets/stage1/prop-wax-seal-letter.png",
+          "caption": "蜂蜡火漆印章与双折信封。"
+        },
+        {
+          "id": "b_pc_4",
+          "type": "paragraph",
+          "align": "left",
+          "text": "无论是插画约稿交流、世界观联动企划、友链互换，还是单纯想留下一句观展感想，都可以在此处填写公开邮箱与主页链接。"
+        }
+      ]
+    },
+    "sheet-001": {
+      "id": "sheet-001",
+      "title": "一张午后随笔草稿",
+      "subtitle": "Loose Leaf Archive · No. 001",
+      "blocks": [
+        {
+          "id": "b_s1_1",
+          "type": "heading",
+          "level": 2,
+          "align": "left",
+          "text": "午后书房光影记录 #001"
+        },
+        {
+          "id": "b_s1_2",
+          "type": "paragraph",
+          "align": "left",
+          "text": "今天试着把胡桃木书架与黑白格石砖之间的光影比例重新调准了一次，靠窗这一侧高光偏暖，靠内一侧木质阴面则借了一点点环境天光反射。"
+        },
+        {
+          "id": "b_s1_3",
+          "type": "quote",
+          "text": "随手放在纸堆最边缘的一页，也能成为某个长篇故事的引子。",
+          "cite": "2026.12 · Sketch Desk"
+        }
+      ]
+    },
+    "sheet-008": {
+      "id": "sheet-008",
+      "title": "和声练习残页",
+      "subtitle": "Loose Leaf Archive · No. 008",
+      "blocks": [
+        {
+          "id": "b_s8_1",
+          "type": "heading",
+          "level": 2,
+          "align": "left",
+          "text": "负和声代换小记"
+        },
+        {
+          "id": "b_s8_2",
+          "type": "paragraph",
+          "align": "left",
+          "text": "试听 IVm6 -> Iadd9 替代常规 II-V-I 终止式：上声部保持半音下行，配合轻柔钢片琴音色非常贴近深夜静谧的书房氛围。"
+        }
+      ]
+    },
+    "sheet-019": {
+      "id": "sheet-019",
+      "title": "调色试纸备忘",
+      "subtitle": "Loose Leaf Archive · No. 019",
+      "blocks": [
+        {
+          "id": "b_s19_1",
+          "type": "heading",
+          "level": 2,
+          "align": "left",
+          "text": "开衫织物暖白配方"
+        },
+        {
+          "id": "b_s19_2",
+          "type": "paragraph",
+          "align": "left",
+          "text": "基底采用暖燕麦灰白，褶皱沟壑轻扫微量烧赭与熟褐混合色，千万不要掺纯冷蓝，否则针织毛线的蓬松手感会变硬。"
+        }
+      ]
+    },
+    "sheet-032": {
+      "id": "sheet-032",
+      "title": "待读书目短签",
+      "subtitle": "Loose Leaf Archive · No. 032",
+      "blocks": [
+        {
+          "id": "b_s32_1",
+          "type": "heading",
+          "level": 2,
+          "align": "left",
+          "text": "入冬案头选书单"
+        },
+        {
+          "id": "b_s32_2",
+          "type": "paragraph",
+          "align": "left",
+          "text": "第一本重温古典装帧与手工纸艺史，第二本收集植物图谱排版案例，余下的散页空间随时可以补充心得。"
+        }
+      ]
+    },
+    "sheet-411": {
+      "id": "sheet-411",
+      "title": "",
+      "subtitle": "",
+      "skinId": "proc_music_draft",
+      "blocks": []
+    },
+    "sheet-317": {
+      "id": "sheet-317",
+      "title": "12312312312312",
+      "subtitle": "",
+      "skinId": "",
+      "blocks": []
+    },
+    "sheet-343": {
+      "id": "sheet-343",
+      "title": "21312312",
+      "subtitle": "",
+      "skinId": "",
+      "blocks": []
+    }
+  }
+}
