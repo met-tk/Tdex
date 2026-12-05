@@ -16,8 +16,13 @@ import {
   FEATHER_BOUNDS,
   FEATHER_SPECS,
   FeatherAerodynamicsSystem,
+  computeFeatherTiltClearance,
   evaluateAirflowField,
+  sampleFeatherFootprintY,
 } from './featherAerodynamics.js';
+import { OriginCharacterCenterpiece } from '../OriginCharacterCenterpiece.js';
+import { OC_SANCTUARY } from '../../config/theme.js';
+import { CHARACTER_PRESETS } from '../../config/visualSchemes.js';
 import { RoseKoi, koiRadius } from './RoseKoi.js';
 import { OverheadWaterCausticsProjector, WaterCausticsOverlay } from './WaterCausticsOverlay.js';
 import { AnimalDecorationLayer, getSceneWaterCausticsMood } from './AnimalDecorationLayer.js';
@@ -332,4 +337,163 @@ test('RoseKoi variants scale caustics with altitude, WaterCausticsOverlay & pref
   assert.equal(layer.isVisible(), false);
   layer.dispose();
   assert.equal(scene.children.length, 0);
+});
+
+test('OriginCharacterCenterpiece.sampleSurfaceYAtWorld covers sculpted body, breathing envelope, and cushion', () => {
+  const scene = new THREE.Scene();
+  const maskW = 16;
+  const maskH = 16;
+  const maskData = new Uint8Array(maskW * maskH);
+  // 仅中央区域为不透明人物轮廓，四周保留透明边界
+  for (let y = 3; y <= 12; y++) {
+    for (let x = 4; x <= 11; x++) {
+      maskData[y * maskW + x] = 1;
+    }
+  }
+  const makeOcAssets = (withCushion) => ({
+    texture: new THREE.Texture(),
+    aspect: 0.72,
+    alphaMask: { width: maskW, height: maskH, data: maskData },
+    contactShadowMap: new THREE.Texture(),
+    relief: null,
+    isStandaloneCushion: withCushion,
+    cushionAsset: withCushion
+      ? {
+          texture: new THREE.Texture(),
+          aspect: 1.4,
+          contactShadowMap: new THREE.Texture(),
+          relief: null,
+        }
+      : null,
+  });
+
+  const oc = new OriginCharacterCenterpiece(scene, CHARACTER_PRESETS[0], makeOcAssets(false), null);
+  oc.update(Math.PI / (2 * 1.35)); // 呼吸波峰
+  oc.touchPulse = 1;
+  oc.update(Math.PI / (2 * 1.35));
+
+  // 验证人物中心最高隆起及网格顶点高度均低于 sampleSurfaceYAtWorld 返回值
+  const centerY = oc.sampleSurfaceYAtWorld(OC_SANCTUARY.x, OC_SANCTUARY.z + oc.centerOffsetZ);
+  assert.ok(Number.isFinite(centerY) && centerY > oc.baseY + 0.1, `expected elevated center surface, got ${centerY}`);
+
+  const pos = oc.mesh.geometry.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const vx = pos.getX(i);
+    const vy = pos.getY(i);
+    const vz = pos.getZ(i);
+    const cos = Math.cos(oc.currentRotationY);
+    const sin = Math.sin(oc.currentRotationY);
+    const wx = OC_SANCTUARY.x + vx * cos + vz * sin;
+    const wz = OC_SANCTUARY.z + oc.centerOffsetZ - vx * sin + vz * cos;
+    if (oc.isOpaqueAtWorld(wx, wz)) {
+      const sampled = oc.sampleSurfaceYAtWorld(wx, wz);
+      assert.ok(sampled !== null && sampled + 1e-6 >= oc.baseY + vy, `sampled ${sampled} should cover vertex ${oc.baseY + vy}`);
+    }
+  }
+
+  // 透明外缘返回 null
+  assert.equal(oc.sampleSurfaceYAtWorld(OC_SANCTUARY.x + 2.0, OC_SANCTUARY.z), null);
+
+  // 切换到带独立软枕的 4 号角色后，软枕露出的边缘也可被正确采样
+  oc.applyCharacterPreset(CHARACTER_PRESETS[3], makeOcAssets(true));
+  const cushionWorldX = OC_SANCTUARY.x - 1.25;
+  const cushionWorldZ = OC_SANCTUARY.z + oc.centerOffsetZ + CHARACTER_PRESETS[3].cushionOffset[1];
+  const cushionY = oc.sampleSurfaceYAtWorld(cushionWorldX, cushionWorldZ);
+  assert.ok(Number.isFinite(cushionY) && cushionY > oc.baseY, `expected cushion height > baseY, got ${cushionY}`);
+
+  // 隐藏角色后返回 null
+  oc.setUserVisible(false);
+  assert.equal(oc.sampleSurfaceYAtWorld(OC_SANCTUARY.x, OC_SANCTUARY.z + oc.centerOffsetZ), null);
+
+  oc.dispose();
+});
+
+test('feathers sample oriented footprint over character plateau, clear tilt on landing, and slide off ledges cleanly', () => {
+  // 模拟中间有隆起人物区域（y=0.26）、周围低处书页（y=0.04）的高度场
+  const plateauAt = (wx, wz) => (Math.abs(wx) <= 0.8 && Math.abs(wz) <= 1.2 ? 0.26 : 0.04);
+
+  // 羽毛中心位于人物外侧 (-1.05, 0)，但羽轴沿 yaw=PI/2 指向人物区，羽梢搭上高处人物
+  const sampled = sampleFeatherFootprintY(plateauAt, -1.05, 0, Math.PI / 2, 0.78);
+  assert.equal(sampled, 0.26);
+
+  const customSpecs = [
+    {
+      ...FEATHER_SPECS[0],
+      homeX: -1.05,
+      homeZ: 0.0,
+      homeYaw: Math.PI / 2,
+    },
+  ];
+  const sys = new FeatherAerodynamicsSystem(customSpecs);
+  sys.reset(plateauAt);
+  assert.ok(sys.states[0].y >= 0.26 + 0.048 - 1e-6, 'resting feather touching character should sit above character height');
+  assert.equal(sys.states[0].groundY, 0.26);
+
+  // 倾斜降落到人物区域上方：最低羽梢/侧缘不得刺入人物表面
+  const st = sys.states[0];
+  st.x = 0;
+  st.z = 0;
+  st.y = 0.42;
+  st.vy = -0.9;
+  st.pitch = 0.45;
+  st.roll = 0.28;
+  st.grounded = false;
+  st.atRest = false;
+  for (let step = 0; step < 180; step++) {
+    sys.step(1 / 60, step / 60, [], plateauAt, 1.0);
+    const lowestEdgeY = st.y - computeFeatherTiltClearance(st.pitch, st.roll, customSpecs[0].scale);
+    assert.ok(
+      lowestEdgeY >= 0.26 + 0.048 - 1e-5,
+      `tilted feather lowest edge (${lowestEdgeY}) should never dip below raised character surface`,
+    );
+  }
+  assert.equal(st.grounded, true);
+  assert.equal(st.atRest, true);
+
+  // 从人物边缘水平滑出到低处书页时，应自然转为下落并停稳在低处书页上，而非悬空锁死
+  st.x = 1.65;
+  st.z = 0;
+  st.atRest = false;
+  st.vx = 0.6;
+  for (let step = 0; step < 240; step++) {
+    sys.step(1 / 60, 5 + step / 60, [], plateauAt, 1.0);
+  }
+  assert.equal(st.grounded, true);
+  assert.equal(st.atRest, true);
+  assert.ok(Math.abs(st.y - (0.04 + 0.048)) < 1e-4, `feather slid off plateau should settle onto lower paper, got y=${st.y}`);
+
+  // 隐藏人物导致地面高度骤降时，syncGroundHeights 立即同步静止羽毛高度
+  sys.reset(plateauAt);
+  assert.ok(sys.states[0].y > 0.3);
+  sys.syncGroundHeights(() => 0.04);
+  assert.ok(Math.abs(sys.states[0].y - (0.04 + 0.048)) < 1e-6);
+});
+
+test('AnimalDecorationLayer places feather shadows on Layer 4 with depthTest and syncs shadow height', () => {
+  const scene = new THREE.Scene();
+  let surfaceH = 0.28;
+  const layer = new AnimalDecorationLayer(scene, {
+    sampleRestY: () => surfaceH,
+  });
+  layer._buildEntities(new THREE.Texture(), new THREE.Texture(), new THREE.Texture());
+  layer._loaded = true;
+  layer.resetFeathers();
+
+  assert.equal(layer.featherShadows.length, FEATHER_SPECS.length);
+  for (let i = 0; i < layer.featherShadows.length; i++) {
+    const sh = layer.featherShadows[i];
+    assert.equal(sh.layers.isEnabled(4), true, 'feather shadow should render in Layer 4');
+    assert.equal(sh.layers.isEnabled(1), false, 'feather shadow should not be buried in Layer 1');
+    assert.equal(sh.material.depthTest, true);
+    assert.equal(sh.material.depthWrite, false);
+    assert.ok(sh.renderOrder < 0, 'feather shadow should render before Layer 4 transparent elements');
+    assert.ok(sh.position.y > surfaceH && sh.position.y < layer.feathers[i].position.y);
+  }
+
+  surfaceH = 0.05;
+  layer.syncFeatherGroundHeights();
+  assert.ok(layer.feathers[0].position.y < 0.12);
+  assert.ok(layer.featherShadows[0].position.y > 0.05 && layer.featherShadows[0].position.y < layer.feathers[0].position.y);
+
+  layer.dispose();
 });

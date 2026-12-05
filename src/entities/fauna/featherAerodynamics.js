@@ -47,6 +47,57 @@ const REST_SPEED_EPS = 0.012;
 const REST_ANG_EPS = 0.018;
 const REST_FLEX_EPS = 0.0025;
 const REST_SURFACE_CLEARANCE = 0.048;
+// 羽毛实像素几何半宽/半长基准（对应 wing-feather.png 裁剪区域在 0.66 x 1.65 网格中的实际羽片包络）
+const FEATHER_OPAQUE_HALF_WIDTH = 0.2;
+const FEATHER_OPAQUE_HALF_LENGTH = 0.8;
+const FEATHER_FOOTPRINT_OFFSETS = Object.freeze([
+  [0, 0],
+  [0, -1],
+  [0, 1],
+  [0, -0.5],
+  [0, 0.5],
+  [-1, 0],
+  [1, 0],
+  [-0.8, -0.5],
+  [0.8, -0.5],
+  [-0.8, 0.5],
+  [0.8, 0.5],
+]);
+
+/**
+ * 沿羽毛当前偏航朝向与尺寸在其有效覆盖足迹上多点包络采样下方最高支撑面，
+ * 避免仅按中心单点采样时，羽梢或侧缘搭到人物轮廓却仍发生局部穿模。
+ */
+export function sampleFeatherFootprintY(sampleRestY, x, z, yaw = 0, scale = 0.78) {
+  if (typeof sampleRestY !== 'function') return 0.02;
+  const safeScale = Number.isFinite(scale) && scale > 0 ? scale : 0.78;
+  const halfW = FEATHER_OPAQUE_HALF_WIDTH * safeScale;
+  const halfL = FEATHER_OPAQUE_HALF_LENGTH * safeScale;
+  const cos = Math.cos(yaw || 0);
+  const sin = Math.sin(yaw || 0);
+  let maxY = -Infinity;
+  for (let i = 0; i < FEATHER_FOOTPRINT_OFFSETS.length; i++) {
+    const lx = FEATHER_FOOTPRINT_OFFSETS[i][0] * halfW;
+    const lz = FEATHER_FOOTPRINT_OFFSETS[i][1] * halfL;
+    const wx = x + lx * cos + lz * sin;
+    const wz = z - lx * sin + lz * cos;
+    const h = sampleRestY(wx, wz);
+    if (Number.isFinite(h) && h > maxY) {
+      maxY = h;
+    }
+  }
+  return maxY > -Infinity ? maxY : 0.02;
+}
+
+/**
+ * 计算羽毛在当前俯仰/侧倾角下，最低羽梢或翼缘相对中心的向下垂落量，防止倾斜着陆瞬间羽梢刺入人物表面。
+ */
+export function computeFeatherTiltClearance(pitch = 0, roll = 0, scale = 0.78) {
+  const safeScale = Number.isFinite(scale) && scale > 0 ? scale : 0.78;
+  const halfW = FEATHER_OPAQUE_HALF_WIDTH * safeScale;
+  const halfL = FEATHER_OPAQUE_HALF_LENGTH * safeScale;
+  return Math.abs(Math.sin(pitch || 0)) * halfL + Math.abs(Math.sin(roll || 0) * Math.cos(pitch || 0)) * halfW;
+}
 
 const _airflowOut = {
   vx: 0,
@@ -182,6 +233,7 @@ export class FeatherAerodynamicsSystem {
       x: spec.homeX,
       y: REST_SURFACE_CLEARANCE,
       z: spec.homeZ,
+      groundY: 0,
       restY: REST_SURFACE_CLEARANCE,
       vx: 0,
       vy: 0,
@@ -209,7 +261,8 @@ export class FeatherAerodynamicsSystem {
     for (let i = 0; i < this.specs.length; i++) {
       const spec = this.specs[i];
       const next = this._createRestState(spec, i);
-      const groundY = typeof sampleRestY === 'function' ? sampleRestY(next.x, next.z) : 0.02;
+      const groundY = sampleFeatherFootprintY(sampleRestY, next.x, next.z, next.yaw, spec.scale);
+      next.groundY = groundY;
       next.restY = groundY + REST_SURFACE_CLEARANCE;
       next.y = next.restY;
       this.states[i] = next;
@@ -220,8 +273,11 @@ export class FeatherAerodynamicsSystem {
     if (typeof sampleRestY !== 'function') return;
     for (let i = 0; i < this.states.length; i++) {
       const st = this.states[i];
-      const groundY = sampleRestY(st.x, st.z);
-      st.restY = groundY + REST_SURFACE_CLEARANCE;
+      const spec = this.specs[i];
+      const groundY = sampleFeatherFootprintY(sampleRestY, st.x, st.z, st.yaw, spec?.scale);
+      const tiltClearance = st.grounded ? computeFeatherTiltClearance(st.pitch, st.roll, spec?.scale) : 0;
+      st.groundY = groundY;
+      st.restY = groundY + REST_SURFACE_CLEARANCE + tiltClearance;
       if (st.grounded) {
         st.y = st.restY;
       }
@@ -250,8 +306,10 @@ export class FeatherAerodynamicsSystem {
         continue;
       }
 
-      const groundBase = typeof sampleRestY === 'function' ? sampleRestY(st.x, st.z) : 0.02;
-      st.restY = groundBase + REST_SURFACE_CLEARANCE;
+      const groundBase = sampleFeatherFootprintY(sampleRestY, st.x, st.z, st.yaw, spec.scale);
+      const curTiltClearance = computeFeatherTiltClearance(st.pitch, st.roll, spec.scale);
+      st.groundY = groundBase;
+      st.restY = groundBase + REST_SURFACE_CLEARANCE + curTiltClearance;
 
       const air = hasSources
         ? evaluateAirflowField(st.x, st.y, st.z, sources, this._airflow, airflowSensitivity)
@@ -397,9 +455,11 @@ export class FeatherAerodynamicsSystem {
         st.vy = Math.min(0, st.vy * 0.2);
       }
 
-      // 重新按当前落点采样纸面高度并检测柔和着陆
-      const nextGround = typeof sampleRestY === 'function' ? sampleRestY(st.x, st.z) : 0.02;
-      st.restY = nextGround + REST_SURFACE_CLEARANCE;
+      // 重新按当前落点与朝向足迹采样最高支撑面高度并检测柔和着陆
+      const nextGround = sampleFeatherFootprintY(sampleRestY, st.x, st.z, st.yaw, spec.scale);
+      const nextTiltClearance = computeFeatherTiltClearance(st.pitch, st.roll, spec.scale);
+      st.groundY = nextGround;
+      st.restY = nextGround + REST_SURFACE_CLEARANCE + nextTiltClearance;
       if (st.y <= st.restY) {
         st.y = st.restY;
         if (st.vy < 0) st.vy = 0;
@@ -407,6 +467,15 @@ export class FeatherAerodynamicsSystem {
         // 落地瞬间的纸面轻摩擦缓冲
         st.vx *= 0.88;
         st.vz *= 0.88;
+      } else if (st.grounded) {
+        const surfaceGap = st.y - (nextGround + REST_SURFACE_CLEARANCE);
+        if (surfaceGap > nextTiltClearance + 0.025) {
+          // 从人物/凸起表面滑出时，平滑转为腾空滑落至低处纸面
+          st.grounded = false;
+        } else {
+          // 贴面姿态回平时同步降回中心高度
+          st.y = st.restY;
+        }
       }
 
       // 羽轴弹性弯曲与羽尖颤动（完全由气流与自身相对空速激发，静止时平滑归零）
@@ -450,6 +519,8 @@ export class FeatherAerodynamicsSystem {
         st.rachisBend = 0;
         st.rachisBendVel = 0;
         st.flutterAmp = 0;
+        st.restY = nextGround + REST_SURFACE_CLEARANCE;
+        st.y = st.restY;
         st.atRest = true;
       }
     }

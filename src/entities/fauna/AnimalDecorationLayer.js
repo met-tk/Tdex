@@ -368,12 +368,14 @@ export class AnimalDecorationLayer {
     return this._loadPromise;
   }
 
-  _createSoftShadowPlane(shapeMode, renderOrder = 14) {
+  _createSoftShadowPlane(shapeMode, renderOrder = 14, options = {}) {
+    const { layerPass = 1, depthTest = false } = options;
     const mat = createSoftShadowMaterial(shapeMode);
+    mat.depthTest = Boolean(depthTest);
     this.materials.push(mat);
     const plane = new THREE.Mesh(this._shadowGeo, mat);
     plane.renderOrder = renderOrder;
-    plane.layers.set(1);
+    plane.layers.set(layerPass);
     plane.frustumCulled = false;
     this.root.add(plane);
     return plane;
@@ -559,7 +561,11 @@ export class AnimalDecorationLayer {
       this.featherMeshes.push(featherMesh);
       this.root.add(featherRoot);
     }
-    this.featherShadows = this.feathers.map(() => this._createSoftShadowPlane(2, 4003));
+    // 羽毛投影位于 Layer 4 且开启深度测试（renderOrder=-10 保证在鱼鳍/透明蝶翼/羽毛之前绘制），
+    // 使羽毛停靠或掠过 Layer 2 人物与 Layer 3 上层书页时，阴影可自然投射在人物表面而不穿透更高物体
+    this.featherShadows = this.feathers.map(() =>
+      this._createSoftShadowPlane(2, -10, { layerPass: 4, depthTest: true }),
+    );
 
     // 5. 柔光微尘（仅渲染于 Pass 4）
     this.motes = new GlowMotes();
@@ -698,6 +704,33 @@ export class AnimalDecorationLayer {
     shadowMesh.material.uniforms.uOpacity.value = opacity;
   }
 
+  _getFeatherShadowGroundY(st) {
+    const baseGround = Number.isFinite(st.groundY) ? st.groundY : st.restY - 0.048;
+    return Math.max(0.009, baseGround + 0.022);
+  }
+
+  syncFeatherGroundHeights() {
+    this.featherAero.syncGroundHeights(this.sampleRestY);
+    if (!this._loaded || this._disposed) return;
+    for (let i = 0; i < this.feathers.length; i++) {
+      const st = this.featherAero.states[i];
+      this.feathers[i].position.set(st.x, st.y, st.z);
+      this.feathers[i].rotation.set(st.pitch, st.yaw, st.roll);
+      const spec = FEATHER_SPECS[i];
+      this._updateProjectedSoftShadow(
+        this.featherShadows[i],
+        st.x,
+        st.y,
+        st.z,
+        st.yaw,
+        0.95 * spec.scale,
+        1.85 * spec.scale,
+        0.22,
+        this._getFeatherShadowGroundY(st),
+      );
+    }
+  }
+
   resetFeathers() {
     this.featherAero.reset(this.sampleRestY);
     if (!this._loaded) return;
@@ -717,7 +750,7 @@ export class AnimalDecorationLayer {
         0.95 * spec.scale,
         1.85 * spec.scale,
         0.24,
-        Math.max(0.009, st.restY - 0.025),
+        this._getFeatherShadowGroundY(st),
       );
     }
   }
@@ -824,7 +857,7 @@ export class AnimalDecorationLayer {
           0.95 * spec.scale,
           1.85 * spec.scale,
           0.22,
-          Math.max(0.009, st.restY - 0.025),
+          this._getFeatherShadowGroundY(st),
         );
       }
     }

@@ -224,6 +224,7 @@ export class BookOceanStage {
     this._airflowFrame = 0;
     this._airflowSources = [];
     this._airflowSuppressUntil = 0;
+    this._wasOcTouching = false;
     this.dragController = null;
     this.scenePrefs = this._loadScenePrefs();
     this._manualEditMode = false;
@@ -558,7 +559,12 @@ export class BookOceanStage {
         next.showBookshelves === false && Boolean(lSpec.attachedShelfId),
       );
     }
+    const prevCharVisible = this.ocCenterpiece ? !this.ocCenterpiece.userHidden : null;
     this.ocCenterpiece?.setUserVisible(next.showCharacter !== false);
+    const nextCharVisible = this.ocCenterpiece ? !this.ocCenterpiece.userHidden : null;
+    if (prevCharVisible !== null && prevCharVisible !== nextCharVisible) {
+      this.animalLayer?.syncFeatherGroundHeights?.();
+    }
     this.tableProps?.setFloorBooksVisible?.(next.showFloorBooks !== false);
     this.tableProps?.setDeskPropsVisible?.(next.showDeskProps !== false);
     this.tableProps?.setAtmosphereVfxVisible?.(next.showAtmosphereVfx !== false);
@@ -3756,6 +3762,7 @@ export class BookOceanStage {
     if (ocAssets) {
       this.ocCenterpiece?.applyCharacterPreset(charPreset, ocAssets);
       this.ocCenterpiece?.triggerGentleTouch();
+      this.animalLayer?.syncFeatherGroundHeights?.();
     }
 
     if (this._syncLadderWithBookshelves({ persist: true })) {
@@ -3927,6 +3934,10 @@ export class BookOceanStage {
         }
       }
     }
+    const ocSurfaceY = this.ocCenterpiece?.sampleSurfaceYAtWorld?.(x, z);
+    if (Number.isFinite(ocSurfaceY) && ocSurfaceY > surfaceY) {
+      surfaceY = ocSurfaceY;
+    }
     return surfaceY;
   }
 
@@ -4072,7 +4083,18 @@ export class BookOceanStage {
         : ((this._airflowFrame += 1), (this._airflowSources.length = 0), this._airflowSources);
       this.animalLayer.setPixelRatio(this.sceneManager.renderer?.getPixelRatio?.() || 1);
       this.animalLayer.update(elapsed, delta, airflowSources);
+      const ocTouching = Boolean(
+        this.animalLayer.hasVisibleFeathers() &&
+          this.ocCenterpiece &&
+          !this.ocCenterpiece.userHidden &&
+          this.ocCenterpiece.touchPulse > 0.0005,
+      );
+      if (ocTouching || this._wasOcTouching) {
+        this.animalLayer.syncFeatherGroundHeights?.();
+      }
+      this._wasOcTouching = ocTouching;
     } else {
+      this._wasOcTouching = false;
       this._airflowFrame += 1;
       if (this._airflowSources.length > 0) {
         this._airflowSources.length = 0;

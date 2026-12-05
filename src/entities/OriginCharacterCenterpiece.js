@@ -4,6 +4,10 @@ import { OC_SANCTUARY } from '../config/theme.js';
 import { setObjectLayerPass } from '../scene/SceneManager.js';
 import { sampleReliefHeight } from '../textures/alphaTrimTexture.js';
 
+const CHAR_GRID_SEG_X = 44;
+const CHAR_GRID_SEG_Z = 60;
+const TOUCH_PULSE_HEIGHT = 0.026;
+
 /**
  * 在人物局部坐标系 (lx, lz) 处采样软枕精确曲面高度，保证与软枕 3D 网格数学严格同源
  */
@@ -35,7 +39,7 @@ function evalCushionHeightAtLocal(lx, lz, cushionSpec) {
 }
 
 function createDeformedCharGeometry(width, height, reliefData = null, standaloneCushionSpec = null) {
-  const geo = new THREE.PlaneGeometry(width, height, 44, 60);
+  const geo = new THREE.PlaneGeometry(width, height, CHAR_GRID_SEG_X, CHAR_GRID_SEG_Z);
   geo.rotateX(-Math.PI / 2);
 
   const pos = geo.attributes.position;
@@ -94,7 +98,13 @@ function createDeformedCharGeometry(width, height, reliefData = null, standalone
     chestWeights[i] = Math.exp(-chestDist * chestDist * 1.35) * Math.max(0.35, edgeAnchor);
   }
   geo.computeVertexNormals();
-  return { geo, baseHeights, chestWeights };
+  return {
+    geo,
+    baseHeights,
+    chestWeights,
+    segX: CHAR_GRID_SEG_X,
+    segZ: CHAR_GRID_SEG_Z,
+  };
 }
 
 function createCushionGeometry(width, depth, reliefData = null) {
@@ -126,6 +136,9 @@ export class OriginCharacterCenterpiece {
 
     this.charWidth = 3.5;
     this.charHeight = 5.85;
+    this._gridSegX = CHAR_GRID_SEG_X;
+    this._gridSegZ = CHAR_GRID_SEG_Z;
+    this._standaloneCushionSpec = null;
     this.charPreset = initialCharPreset;
     this.centerOffsetZ = initialCharPreset.centerOffsetZ ?? 0;
     this.ocAlphaMask = initialOcAssets.alphaMask;
@@ -303,7 +316,7 @@ export class OriginCharacterCenterpiece {
     }
 
     // 重建匹配实际宽高比、SDF 高度场及独立软枕曲面的立体网格
-    const { geo, baseHeights, chestWeights } = createDeformedCharGeometry(
+    const { geo, baseHeights, chestWeights, segX, segZ } = createDeformedCharGeometry(
       this.charWidth,
       this.charHeight,
       ocAssets.relief || null,
@@ -313,6 +326,9 @@ export class OriginCharacterCenterpiece {
     this.mesh.geometry = geo;
     this.baseHeights = baseHeights;
     this.chestWeights = chestWeights;
+    this._gridSegX = segX;
+    this._gridSegZ = segZ;
+    this._standaloneCushionSpec = standaloneCushionSpec;
     this.mesh.position.y = 0.0;
 
     this.material.map = ocAssets.texture;
@@ -432,8 +448,7 @@ export class OriginCharacterCenterpiece {
     return data[py * width + px] === 1;
   }
 
-  isOpaqueAtWorld(wx, wz) {
-    if (this.userHidden) return false;
+  _worldToLocalAndUv(wx, wz) {
     const dx = wx - OC_SANCTUARY.x;
     const dz = wz - (OC_SANCTUARY.z + this.centerOffsetZ);
     const cos = Math.cos(this.currentRotationY);
@@ -442,8 +457,68 @@ export class OriginCharacterCenterpiece {
     const lz = dx * sin + dz * cos;
     const u = lx / Math.max(0.1, this.charWidth) + 0.5;
     const v = 0.5 - lz / Math.max(0.1, this.charHeight);
+    return { lx, lz, u, v };
+  }
+
+  isOpaqueAtWorld(wx, wz) {
+    if (this.userHidden) return false;
+    const { u, v } = this._worldToLocalAndUv(wx, wz);
     if (u < 0 || u > 1 || v < 0 || v > 1) return false;
     return this.isOpaqueAtUv({ x: u, y: v });
+  }
+
+  /**
+   * 采样世界坐标 (wx, wz) 处人物立绘及独立软枕的 3D 表面世界 Y 高度（包含呼吸起伏安全包络）。
+   * 若该点不在可见人物/软枕实体轮廓内，返回 null。
+   */
+  sampleSurfaceYAtWorld(wx, wz) {
+    if (this.userHidden || !Number.isFinite(wx) || !Number.isFinite(wz)) return null;
+    const { lx, lz, u, v } = this._worldToLocalAndUv(wx, wz);
+
+    let localMax = -Infinity;
+    if (
+      u >= 0 &&
+      u <= 1 &&
+      v >= 0 &&
+      v <= 1 &&
+      this.baseHeights &&
+      this.chestWeights &&
+      (!this.ocAlphaMask || this.isOpaqueAtUv({ x: u, y: v }))
+    ) {
+      const segX = Math.max(1, this._gridSegX || CHAR_GRID_SEG_X);
+      const segZ = Math.max(1, this._gridSegZ || CHAR_GRID_SEG_Z);
+      const gx = THREE.MathUtils.clamp(u, 0, 1) * segX;
+      const gz = THREE.MathUtils.clamp(1 - v, 0, 1) * segZ;
+      const ix0 = Math.min(segX - 1, Math.floor(gx));
+      const ix1 = ix0 + 1;
+      const tx = gx - ix0;
+      const iz0 = Math.min(segZ - 1, Math.floor(gz));
+      const iz1 = iz0 + 1;
+      const tz = gz - iz0;
+      const stride = segX + 1;
+      const i00 = iz0 * stride + ix0;
+      const i10 = iz0 * stride + ix1;
+      const i01 = iz1 * stride + ix0;
+      const i11 = iz1 * stride + ix1;
+
+      const baseH =
+        (this.baseHeights[i00] * (1 - tx) + this.baseHeights[i10] * tx) * (1 - tz) +
+        (this.baseHeights[i01] * (1 - tx) + this.baseHeights[i11] * tx) * tz;
+      const chestW =
+        (this.chestWeights[i00] * (1 - tx) + this.chestWeights[i10] * tx) * (1 - tz) +
+        (this.chestWeights[i01] * (1 - tx) + this.chestWeights[i11] * tx) * tz;
+      const breathSafe = OC_SANCTUARY.breathingAmplitude + Math.max(0, this.touchPulse || 0) * TOUCH_PULSE_HEIGHT;
+      localMax = Math.max(localMax, baseH + breathSafe * chestW);
+    }
+
+    if (this.cushionMesh?.visible && this._standaloneCushionSpec) {
+      const cushionH = evalCushionHeightAtLocal(lx, lz, this._standaloneCushionSpec);
+      if (cushionH > 0) {
+        localMax = Math.max(localMax, cushionH);
+      }
+    }
+
+    return localMax > -Infinity ? this.baseY + localMax : null;
   }
 
   triggerGentleTouch() {
@@ -478,7 +553,7 @@ export class OriginCharacterCenterpiece {
 
   update(elapsed) {
     const baseBreath = (0.5 + 0.5 * Math.sin(elapsed * 1.35)) * OC_SANCTUARY.breathingAmplitude;
-    const extraBreath = this.touchPulse * 0.026;
+    const extraBreath = this.touchPulse * TOUCH_PULSE_HEIGHT;
     const pos = this.mesh.geometry.attributes.position;
     if (pos && this.chestWeights && this.baseHeights) {
       for (let i = 0; i < pos.count; i++) {
